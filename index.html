@@ -1,364 +1,802 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK">
+<html lang="zh-HK">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Carl 投資組合" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Carl 港股投資組合智能分析系統｜每日新聞與深度評估</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="apple-mobile-web-app-title" content="潮汕五日遊" />
+  <meta name="theme-color" content="#9c3d28" />
+  <title>潮汕五日四夜・一家五口隨身攻略</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --border: #e6dfd5;
+      --fg: #1f1a17;
+      --muted: #665d55;
+      --primary: #9c3d28;
+      --primary-fg: #ffffff;
+      --sec: #efe8de;
+      --sec-fg: #4a3d35;
+      --accent: #2c6252;
+      --link: #9c3d28;
+      --shadow: 0 1px 3px rgba(31, 26, 23, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171412;
+        --card: #221e1b;
+        --border: #38312c;
+        --fg: #f3ede6;
+        --muted: #afa49b;
+        --primary: #d96b4e;
+        --primary-fg: #1a110e;
+        --sec: #2f2924;
+        --sec-fg: #e3d8ce;
+        --accent: #52a38a;
+        --link: #e58267;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "PingFang TC", "Hiragino Sans GB", "Microsoft JhengHei", sans-serif;
+      font-size: 14px; line-height: 1.55;
+    }
+    body.large-text { font-size: 17px; line-height: 1.65; }
+    body.large-text .xs { font-size: 15px; }
+    body.large-text .sm { font-size: 17px; }
+    body.large-text .md { font-size: 19px; }
+    body.large-text .lg { font-size: 22px; }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 72px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+    .subcard { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 540px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .xs { font-size: 12px; }
+    .sm { font-size: 14px; }
+    .md { font-size: 16px; }
+    .lg { font-size: 19px; }
+    .bold { font-weight: 700; }
+    .semi { font-weight: 600; }
+    .muted { color: var(--muted); }
+    .primary-text { color: var(--primary); }
+    .link-text { color: var(--link); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hidden { display: none !important; }
+
+    .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill-primary { background: var(--primary); color: var(--primary-fg); }
+    .pill-sec { background: var(--sec); color: var(--sec-fg); }
+
+    button {
+      font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+      background: var(--card); color: var(--fg); border-radius: 10px;
+      padding: 7px 11px; font-size: 12px; font-weight: 600; transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.75; }
+    button.btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    button.btn-sec { background: var(--sec); color: var(--sec-fg); border-color: var(--border); }
+    button.btn-ghost { background: transparent; border-color: transparent; color: var(--link); padding: 4px 6px; }
+
+    .nav-sticky { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .scroll-x { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+    .scroll-x > * { flex-shrink: 0; white-space: nowrap; }
+
+    input[type="text"], select {
+      font-family: inherit; font-size: 13px; color: var(--fg); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); }
+    input[type="checkbox"] { accent-color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
+
+    .divider { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; }
+    .copy-box {
+      width: 100%; text-align: left; padding: 9px 11px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border); display: block;
+    }
+    .copy-box:hover { border-color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .right { text-align: right; white-space: nowrap; }
+
+    .progress-wrap { width: 100%; height: 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .progress-bar { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px;
+      border-radius: 12px; background: var(--bg); border: 1px solid var(--border); cursor: pointer;
+    }
+    .line-through { text-decoration: line-through; color: var(--muted); }
+
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 99;
+      background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      max-width: 92vw; text-align: center;
+    }
+  </style>
 </head>
-<body data-theme="light" data-color-scheme="hk">
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">C</div>
-          <div>
-            <div class="brand-title">Carl 港股投資組合智能系統</div>
-            <div class="brand-sub" id="headerSubtitle">載入最新組合數據中…</div>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card stack-sm">
+      <div class="between">
+        <div>
+          <div class="row">
+            <span class="pill pill-primary">12/20 (日) – 12/24 (四)</span>
+            <span class="xs muted">一家五口・全熟暖胃慢活</span>
           </div>
+          <div class="lg bold" style="margin-top:6px;">潮汕五日四夜隨身攻略</div>
+          <div class="xs muted">日間 18–20°C / 早晚 11–13°C・旱季少雨（9–10%）</div>
         </div>
-
-        <div class="topbar-actions">
-          <label class="date-picker-wrap" title="切換歷史每日報告">
-            <span class="sr-only">報告日期</span>
-            <select id="dateSelect" class="select-pill"></select>
-          </label>
-
-          <button id="colorSchemeBtn" class="btn-ghost" title="切換漲跌顏色習慣">
-            綠升紅跌
-          </button>
-
-          <button id="themeToggleBtn" class="btn-ghost" title="切換深淺色主題">
-            深色
-          </button>
-
-          <button id="refreshNowBtn" class="btn-primary">
-            <span class="btn-dot"></span>
-            <span id="refreshBtnText">立即在線更新</span>
-          </button>
+        <div class="row" style="flex-shrink:0;">
+          <button id="btn-large-text" class="btn-sec" onclick="toggleLargeText()">字體：標準</button>
+          <button class="btn-sec" onclick="toggleRainPanel()">☔ 雨天方案</button>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="nav-tabs" role="tablist">
-        <button class="nav-tab active" data-tab="overview" role="tab">組合總覽</button>
-        <button class="nav-tab" data-tab="holdings" role="tab">持股與每日深度分析 <span class="tab-count" id="tabStockCount">13</span></button>
-        <button class="nav-tab" data-tab="news" role="tab">每日新聞中心 <span class="tab-count" id="tabNewsCount">0</span></button>
-        <button class="nav-tab" data-tab="editor" role="tab">分批持倉管理</button>
-        <button class="nav-tab" data-tab="sync" role="tab">雲端自動更新與設定</button>
-      </nav>
+      <!-- Rain Drawer -->
+      <div id="rain-panel" class="subcard stack-sm hidden">
+        <div class="between">
+          <span class="sm bold">☔ 下雨／寒流全室內第二方案</span>
+          <button class="btn-ghost xs" onclick="toggleRainPanel()">收起 ✕</button>
+        </div>
+        <div class="grid-2 xs">
+          <div class="card stack-sm" style="padding:10px;">
+            <div class="bold">汕頭雨天替代</div>
+            <div class="muted">• <strong>上午</strong>：汕頭開埠文化陳列館／汕頭市博物館（全室內免費有暖氣）。</div>
+            <div class="muted">• <strong>下午</strong>：萬象城室內歎茶行街、提早堂食牛肉火鍋。</div>
+          </div>
+          <div class="card stack-sm" style="padding:10px;">
+            <div class="bold">潮州雨天替代</div>
+            <div class="muted">• <strong>上午</strong>：潮州博物館／中國瓷都陳列館（木雕、潮繡、陶瓷）。</div>
+            <div class="muted">• <strong>下午／晚</strong>：提早入載陽茶館聽雨歎茶睇潮劇；晚返曉悅樓歎外賣。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Copy Bar -->
+      <div class="divider stack-sm">
+        <div class="xs muted semi">一鍵複製地址／美團備註（直接貼去高德・滴滴・美團）</div>
+        <div class="grid-2">
+          <button class="copy-box" onclick="copyText('汕頭市龍湖區金砂東路104號金龍大廈', '汕頭民宿地址')">
+            <div class="between xs">
+              <span class="bold">🏠 汕頭民宿 (12/20–22)</span>
+              <span class="link-text">複製地址</span>
+            </div>
+            <div class="xs muted truncate" style="margin-top:3px;">潮尚民宿・龍湖區金砂東路104號金龍大廈（龍湖區金砂東路104號）</div>
+          </button>
+          <button class="copy-box" onclick="copyText('潮州市西榮路悅園小區', '潮州民宿地址')">
+            <div class="between xs">
+              <span class="bold">🏠 潮州民宿 (12/22–24)</span>
+              <span class="link-text">複製地址</span>
+            </div>
+            <div class="xs muted truncate" style="margin-top:3px;">曉悅樓民宿・西湖外圍西榮路悅園小區</div>
+          </button>
+        </div>
+        <div class="row">
+          <button class="btn-sec" onclick="copyText('湯粉分離，唔該！', '湯粉分離備註')">📋 湯粉分離</button>
+          <button class="btn-sec" onclick="copyText('老人家食，少油少鹽，清淡少少，唔要辣，唔該！', '長輩清淡備註')">📋 老人家清淡少鹽</button>
+          <button class="btn-sec" onclick="copyText('牛肉麻煩切薄啲，俾老人家容易咬，唔該！', '牛肉切薄備註')">📋 牛肉切薄</button>
+        </div>
+      </div>
     </header>
 
-    <!-- Toast Banner -->
-    <div id="toastBanner" class="toast hidden" role="status"></div>
-
-    <!-- Main Container -->
-    <main class="main-container">
-      <!-- TAB 1: OVERVIEW -->
-      <section id="tab-overview" class="tab-panel active">
-        <div id="kpiGrid" class="kpi-grid"></div>
-
-        <!-- CIO Daily Brief -->
-        <div class="card cio-card">
-          <div class="card-header">
-            <div>
-              <div class="eyebrow">DAILY PORTFOLIO INTELLIGENCE</div>
-              <h2 class="card-title">今日投資組合總評與重點摘要</h2>
-            </div>
-            <span id="engineBadge" class="badge badge-info">AI 深度研究引擎</span>
-          </div>
-          <p id="cioBriefText" class="cio-brief"></p>
-          <div id="riskAlertsList" class="alerts-grid"></div>
-        </div>
-
-        <!-- Charts Row -->
-        <div class="two-col-grid">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">行業板塊分佈與集中度</h3>
-                <p class="card-sub">按最新市值計算各行業權重</p>
-              </div>
-            </div>
-            <div id="sectorChartContainer" class="sector-chart-layout"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">個股帳面盈虧貢獻排行</h3>
-                <p class="card-sub">單位：港元（HK$）</p>
-              </div>
-            </div>
-            <div id="pnlBarContainer" class="pnl-bars"></div>
-          </div>
-        </div>
-
-        <!-- Today's Movers & Rating Overview -->
-        <div class="two-col-grid">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">今日表現異動焦點</h3>
-                <p class="card-sub">按單日升跌幅排序（點擊查看深度分析）</p>
-              </div>
-            </div>
-            <div id="moversList" class="movers-list"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">每日個股評級矩陣</h3>
-                <p class="card-sub">快速掌握 13 隻持股的當前操作定位</p>
-              </div>
-            </div>
-            <div id="ratingMatrix" class="rating-matrix"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: HOLDINGS & DAILY ANALYSIS -->
-      <section id="tab-holdings" class="tab-panel">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <input type="search" id="holdingSearch" class="input-field" placeholder="搜尋股票名稱或代號（如 匯豐、03988）…" />
-            <select id="sectorFilter" class="select-pill">
-              <option value="ALL">全部行業</option>
-            </select>
-            <select id="ratingFilter" class="select-pill">
-              <option value="ALL">全部評級</option>
-              <option value="core_hold">核心持有</option>
-              <option value="buy">逢低吸納</option>
-              <option value="hold">謹慎持有</option>
-              <option value="trim">觀察減持</option>
-              <option value="review">深度檢討</option>
-            </select>
-          </div>
-          <div class="toolbar-right">
-            <select id="sortSelect" class="select-pill">
-              <option value="marketValue">排序：市值由高至低</option>
-              <option value="pnl">排序：帳面盈利由高至低</option>
-              <option value="pnlPct">排序：盈利%由高至低</option>
-              <option value="changePct">排序：今日升跌幅</option>
-              <option value="score">排序：AI綜合評分</option>
-              <option value="divYieldPct">排序：現價股息率</option>
-            </select>
-            <button id="expandAllLotsBtn" class="btn-secondary">展開分批明細</button>
-          </div>
-        </div>
-
-        <div class="card table-card">
-          <div class="table-scroll">
-            <table class="data-table" id="holdingsTable">
-              <thead>
-                <tr>
-                  <th>股票 / 板塊</th>
-                  <th class="num">現價 / 今日</th>
-                  <th class="num">近15日走勢</th>
-                  <th class="num">持股 / 均價</th>
-                  <th class="num">市值 / 佔比</th>
-                  <th class="num">帳面盈虧</th>
-                  <th class="num">PE / PB / 股息率</th>
-                  <th>每日評級與評分</th>
-                  <th class="num">分析</th>
-                </tr>
-              </thead>
-              <tbody id="holdingsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Full 13-stock Daily Evaluation Cards Grid -->
-        <div class="section-heading">
-          <h3>全部 13 隻持股・今日詳細評估總覽卡片</h3>
-          <span class="muted">點擊任意卡片展開完整基本面、成本策略及個股新聞</span>
-        </div>
-        <div id="analysisCardsGrid" class="analysis-cards-grid"></div>
-      </section>
-
-      <!-- TAB 3: DAILY NEWS HUB -->
-      <section id="tab-news" class="tab-panel">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <input type="search" id="newsSearch" class="input-field" placeholder="搜尋新聞標題、關鍵字（如 派息、油價、AI）…" />
-            <select id="newsStockFilter" class="select-pill">
-              <option value="ALL">全部 13 隻持股</option>
-            </select>
-          </div>
-          <div class="sentiment-pills" id="newsSentimentPills">
-            <button class="pill active" data-sentiment="ALL">全部新聞</button>
-            <button class="pill" data-sentiment="positive">利好</button>
-            <button class="pill" data-sentiment="neutral">中性</button>
-            <button class="pill" data-sentiment="negative">利淡</button>
-          </div>
-        </div>
-
-        <div id="newsFeedGrid" class="news-feed-grid"></div>
-      </section>
-
-      <!-- TAB 4: PORTFOLIO LOT EDITOR -->
-      <section id="tab-editor" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">分批持倉管理（支援中行、工行等多批次紀錄）</h2>
-              <p class="card-sub">修改股數、入市價或新增批次後，系統會即時重新計算總成本、均價、盈虧及各股權重。</p>
-            </div>
-            <div class="editor-top-actions">
-              <button id="addNewStockBtn" class="btn-secondary">+ 新增港股</button>
-              <button id="exportPortfolioBtn" class="btn-secondary">匯出 portfolio.json</button>
-              <button id="resetPortfolioBtn" class="btn-ghost">還原預設</button>
-              <button id="savePortfolioBtn" class="btn-primary">儲存並即時重算</button>
-            </div>
-          </div>
-
-          <div id="editorModeNote" class="info-banner"></div>
-          <div id="editorList" class="editor-list"></div>
-        </div>
-      </section>
-
-      <!-- TAB 5: CLOUD SYNC & SETTINGS -->
-      <section id="tab-sync" class="tab-panel">
-        <div class="two-col-grid">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">即時在線更新與 AI 分析設定</h2>
-                <p class="card-sub">系統預設結合 Yahoo Finance 港股報價 + Google News 香港財經新聞 + Gemini AI（無 Key 自動切換量化多因子模型）</p>
-              </div>
-            </div>
-
-            <div class="form-stack">
-              <div class="status-box" id="syncStatusBox"></div>
-
-              <div class="form-group">
-                <label class="form-label" for="geminiKeyInput">Gemini API Key（選填，用於一鍵即時生成 AI 深度分析）</label>
-                <input type="password" id="geminiKeyInput" class="input-field full" placeholder="AIzaSy...（留空則使用量化模型或伺服器環境變數）" />
-                <p class="form-hint">僅儲存於你的瀏覽器本機 <code>localStorage</code>，不會外洩。可於 Google AI Studio 免費申請。</p>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label" for="geminiModelSelect">Gemini 模型選擇</label>
-                <select id="geminiModelSelect" class="select-pill full">
-                  <option value="gemini-2.5-flash">gemini-2.5-flash（推薦：速度快、免費額度高）</option>
-                  <option value="gemini-2.5-pro">gemini-2.5-pro（更深層基本面推演）</option>
-                </select>
-              </div>
-
-              <div class="btn-row">
-                <button id="saveSettingsBtn" class="btn-secondary">儲存設定</button>
-                <button id="triggerFullRefreshBtn" class="btn-primary">立即抓取最新股價、新聞並分析</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">免費雲端每日自動更新部署指南</h2>
-                <p class="card-sub">一次設定，每個港股交易日 17:00 HKT 收市後自動更新在線網址</p>
-              </div>
-            </div>
-
-            <ol class="deploy-steps">
-              <li>
-                <strong>建立 GitHub 倉庫並上傳本專案</strong>
-                <p>在 GitHub 建立一個 repo（建議設為 Public 以免費使用 GitHub Pages，或部署至 Vercel 支援 Private repo），上傳整個 <code>carl-portfolio-hub</code> 資料夾。</p>
-              </li>
-              <li>
-                <strong>加入 Gemini API Secret（可選但強烈推薦）</strong>
-                <p>在 GitHub 倉庫的 <code>Settings → Secrets and variables → Actions</code> 新增 Secret：名稱 <code>GEMINI_API_KEY</code>，填入你的 Google AI Studio API Key（免費即可每日分析全部 13 隻股票）。</p>
-              </li>
-              <li>
-                <strong>啟用 GitHub Pages 或一鍵匯入 Vercel</strong>
-                <p>在 GitHub <code>Settings → Pages</code> 將 Source 設為 <code>GitHub Actions</code>；或直接登入 Vercel 匯入此倉庫即可自動上線，並同時支援線上即時 <code>/api/refresh</code> 按鈕。</p>
-              </li>
-              <li>
-                <strong>全自動排程運作</strong>
-                <p>內置 <code>.github/workflows/daily-update.yml</code> 會於每個星期一至五 <strong>17:00 HKT</strong>（港股 16:08 收市後）自動抓取最新股價、聚合當日新聞、產出 13 股深度評估並發佈新版網頁；你亦可隨時到 Actions 頁點擊 <code>Run workflow</code> 手動觸發。</p>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Stock Deep-Dive Slide-Over Drawer -->
-  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
-  <aside id="stockDrawer" class="stock-drawer hidden" aria-modal="true" role="dialog">
-    <div class="drawer-header">
-      <div id="drawerTitleWrap"></div>
-      <button id="closeDrawerBtn" class="icon-close" aria-label="關閉">✕</button>
-    </div>
-    <div id="drawerBody" class="drawer-body"></div>
-  </aside>
-
-  <!-- Add New Stock Modal -->
-  <div id="modalBackdrop" class="drawer-backdrop hidden"></div>
-  <div id="addStockModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-header">
-      <h3>新增港股持倉</h3>
-      <button id="closeModalBtn" class="icon-close" aria-label="關閉">✕</button>
-    </div>
-    <form id="addStockForm" class="form-stack">
-      <div class="two-col-form">
-        <div class="form-group">
-          <label class="form-label">港股代號（5位數）</label>
-          <input type="text" id="newCode" class="input-field full" placeholder="例如 00700.HK" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">股票中文名稱</label>
-          <input type="text" id="newName" class="input-field full" placeholder="例如 騰訊控股" required />
-        </div>
+    <!-- Nav Tabs -->
+    <nav class="nav-sticky">
+      <div class="scroll-x">
+        <button data-tab="itinerary" class="tab-btn" onclick="switchTab('itinerary')">📅 每日行程</button>
+        <button data-tab="food" class="tab-btn" onclick="switchTab('food')">🍜 搵食外賣</button>
+        <button data-tab="snacks" class="tab-btn" onclick="switchTab('snacks')">🍢 掃街小食</button>
+        <button data-tab="checklist" class="tab-btn" onclick="switchTab('checklist')">✅ 出發清單</button>
+        <button data-tab="logistics" class="tab-btn" onclick="switchTab('logistics')">🚄 交通預算</button>
       </div>
-      <div class="two-col-form">
-        <div class="form-group">
-          <label class="form-label">行業板塊</label>
-          <select id="newSector" class="select-pill full">
-            <option value="國際銀行">國際銀行</option>
-            <option value="內銀金融">內銀金融</option>
-            <option value="公用事業">公用事業</option>
-            <option value="能源石油">能源石油</option>
-            <option value="電訊營運">電訊營運</option>
-            <option value="科技與電商">科技與電商</option>
-            <option value="科技與電動車">科技與電動車</option>
-            <option value="互聯網醫療">互聯網醫療</option>
-            <option value="其他">其他</option>
+    </nav>
+
+    <!-- TAB 1: ITINERARY -->
+    <section id="tab-itinerary" class="tab-panel stack-md">
+      <div id="day-pills" class="scroll-x"></div>
+      <div id="day-content" class="stack-sm"></div>
+    </section>
+
+    <!-- TAB 2: FOOD -->
+    <section id="tab-food" class="tab-panel stack-md hidden">
+      <div class="card stack-sm">
+        <div class="between" style="align-items:center; flex-wrap:wrap;">
+          <div class="row">
+            <button data-fcity="all" class="fcity-btn" onclick="setFoodCity('all')">全部地區</button>
+            <button data-fcity="shantou" class="fcity-btn" onclick="setFoodCity('shantou')">汕頭（近金龍大廈）</button>
+            <button data-fcity="chaozhou" class="fcity-btn" onclick="setFoodCity('chaozhou')">潮州（近曉悅樓）</button>
+          </div>
+          <label class="row xs" style="cursor:pointer;">
+            <input id="only-local-toggle" type="checkbox" onchange="renderFood()" />
+            <span>只睇本地街坊首選 ⭐</span>
+          </label>
+        </div>
+        <div class="row" style="flex-wrap:nowrap;">
+          <input id="food-search" type="text" oninput="renderFood()" placeholder="搜尋店名、牛肉火鍋、砂鍋粥、滷鵝..." style="flex:1; min-width:0;" />
+          <select id="food-mode" onchange="renderFood()">
+            <option value="all">全部方式</option>
+            <option value="delivery">美團外賣</option>
+            <option value="dinein">必須堂食</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">估算全年每股派息 (HK$)</label>
-          <input type="number" step="0.001" id="newDiv" class="input-field full" value="0" />
+        <div class="subcard xs muted stack-sm" style="gap:4px;">
+          <div class="bold" style="color:var(--fg);">💡 街坊避雷＆美團外賣心法</div>
+          <div>• <strong>分店落單最抵食</strong>：A店叫砂鍋粥＋炒菜、B店叫滷鵝拼盤、C店叫反沙芋頭／糖水，人均 RMB 60–80。</div>
+          <div>• <strong>17:15–17:30 提早落單</strong>：現熬砂鍋粥需時，提早落單約 18:15 熱辣辣送到公寓。</div>
+          <div>• <strong>避開遊客店</strong>：遠離龍眼南路網紅檔及牌坊街主街拉客大店，優先揀居民樓底／菜市場旁老店。</div>
         </div>
       </div>
-      <div class="two-col-form">
-        <div class="form-group">
-          <label class="form-label">買入股數</label>
-          <input type="number" id="newShares" class="input-field full" placeholder="例如 500" required min="1" />
+      <div id="food-list" class="stack-sm"></div>
+    </section>
+
+    <!-- TAB 3: SNACKS -->
+    <section id="tab-snacks" class="tab-panel stack-md hidden">
+      <div class="scroll-x">
+        <button data-scat="all" class="scat-btn" onclick="setSnackCat('all')">全部小食</button>
+        <button data-scat="savory" class="scat-btn" onclick="setSnackCat('savory')">🔥 鹹口熱食</button>
+        <button data-scat="sweet" class="scat-btn" onclick="setSnackCat('sweet')">🥣 甜品糖水</button>
+        <button data-scat="drink" class="scat-btn" onclick="setSnackCat('drink')">🥤 水果飲品</button>
+      </div>
+      <div class="card xs muted stack-sm" style="gap:4px;">
+        <div class="bold" style="color:var(--fg);">🍢 五人掃街 3 大貼士</div>
+        <div>1. <strong>一份起、五人分</strong>：潮汕小食多米漿／糯米好飽肚，每樣買 1 份分食試味最啱。</div>
+        <div>2. <strong>照顧兩老揀熱食</strong>：冬天早晚十零度，長輩主力食<strong>鹹水粿、煎粿、鴨母捻、粿汁</strong>；草粿／果汁冰偏凍。</div>
+        <div>3. <strong>防景區刺客</strong>：買甘草水果或散裝手信前，務必問清係「每斤」定「每兩」計價。</div>
+      </div>
+      <div id="snack-list" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 4: CHECKLIST -->
+    <section id="tab-checklist" class="tab-panel stack-md hidden">
+      <div class="card stack-sm">
+        <div class="between" style="align-items:center; flex-wrap:wrap;">
+          <div class="row">
+            <button data-cgroup="family" class="cgroup-btn" onclick="setCheckGroup('family')">👨‍👩‍👧 一家三口總務</button>
+            <button data-cgroup="elders" class="cgroup-btn" onclick="setCheckGroup('elders')">👴👵 公公婆婆專用</button>
+          </div>
+          <button class="btn-ghost xs muted" onclick="resetChecklist()">重設勾選</button>
         </div>
-        <div class="form-group">
-          <label class="form-label">入市價 (HK$)</label>
-          <input type="number" step="0.001" id="newEntry" class="input-field full" placeholder="例如 380.00" required min="0.001" />
+        <div class="stack-sm" style="gap:5px;">
+          <div class="between xs">
+            <span class="muted">執喼及準備進度（自動儲存在本機）</span>
+            <span id="check-progress-text" class="bold">0 / 0</span>
+          </div>
+          <div class="progress-wrap"><div id="check-progress-bar" class="progress-bar" style="width:0%"></div></div>
         </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">現價快照 (HK$，留空暫同入市價，待在線更新)</label>
-        <input type="number" step="0.001" id="newPrice" class="input-field full" placeholder="選填" />
+      <div id="checklist-items" class="stack-sm"></div>
+    </section>
+
+    <!-- TAB 5: LOGISTICS -->
+    <section id="tab-logistics" class="tab-panel stack-md hidden">
+      <div class="card stack-sm">
+        <div class="sm bold">🚄 跨境高鐵與市內點對點交通</div>
+        <div class="grid-2 xs">
+          <div class="subcard stack-sm" style="gap:3px;">
+            <div class="bold">去程｜12/20 (日)</div>
+            <div>香港西九龍 → 汕頭站（直達）</div>
+            <div class="muted">車程約 2h15m–2h50m｜二等座 HK$273–345/人</div>
+            <div class="muted">建議班次：中午 <strong>11:58</strong> 或 <strong>12:55</strong></div>
+          </div>
+          <div class="subcard stack-sm" style="gap:3px;">
+            <div class="bold">回程｜12/24 (四)</div>
+            <div>潮汕站 → 香港西九龍（直達）</div>
+            <div class="muted">車程約 2h15m–2h30m｜二等座 HK$248–269/人</div>
+            <div class="muted">潮州市區 7 座專車往潮汕站約 35–40 分鐘（RMB 180）</div>
+          </div>
+        </div>
+        <div class="subcard xs stack-sm" style="gap:4px;">
+          <div class="bold">🚗 五人網約車及跨市專車貼士</div>
+          <div class="muted">• <strong>六座商務車</strong>（高德／滴滴）：一家齊上齊落，市內短途約 RMB 25–40/程。</div>
+          <div class="muted">• <strong>同時叫兩部快車</strong>：起步價約 RMB 8–12，兩車共約 RMB 20–30，長輩坐後排更寬敞。</div>
+          <div class="muted">• <strong>Day 3 汕頭 → 潮州</strong>：首選預約 <strong>7 座商務車（別克 GL8）</strong>，約 1 小時、RMB 250–350，門對門放行李最輕鬆；次選兩部快車（RMB 220–280）。</div>
+        </div>
       </div>
-      <div class="btn-row end">
-        <button type="button" id="cancelModalBtn" class="btn-ghost">取消</button>
-        <button type="submit" class="btn-primary">加入持倉清單</button>
+
+      <div class="card stack-sm xs">
+        <div class="sm bold">🏠 二地住宿入住確認要點</div>
+        <div class="subcard stack-sm" style="gap:3px;">
+          <div class="bold">1. 汕頭（12/20–22）：潮尚民宿（金龍大廈（龍湖區））</div>
+          <div class="muted">• 步行 10 分鐘到萬象城；搭車去高鐵汕頭站 10–15 分鐘、小公園 15–20 分鐘。</div>
+          <div class="muted">• 確認：雙洗手間、房間是否背向大馬路或具雙層隔音玻璃。</div>
+        </div>
+        <div class="subcard stack-sm" style="gap:3px;">
+          <div class="bold">2. 潮州（12/22–24）：曉悅樓民宿（西榮路悅園小區）</div>
+          <div class="muted">• 步行 11 分鐘到潮州西湖；搭車去開元寺／牌坊街／廣濟橋 5–10 分鐘；有電梯直達四樓及大餐枱。</div>
+          <div class="muted">• 確認：獨立整層雙洗手間、7 座車能否直駛入小區樓下、當晚有否其他住客用 K 房。</div>
+        </div>
       </div>
-    </form>
+
+      <div class="card stack-sm">
+        <div class="between" style="align-items:center;">
+          <div class="sm bold">💰 五人全包預算估算</div>
+          <span class="xs bold primary-text">人均 HK$2,080 – $2,400</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>項目</th><th>5人明細估算</th><th class="right">折合港幣</th></tr></thead>
+            <tbody>
+              <tr><td class="semi">往返高鐵票</td><td class="muted">西九→汕頭 (HK$310×5)＋潮汕→西九 (HK$260×5)</td><td class="right">HK$2,850–3,100</td></tr>
+              <tr><td class="semi">4 晚民宿</td><td class="muted">汕頭 2 晚 (RMB 1,200)＋潮州 2 晚 (RMB 1,100)</td><td class="right">HK$2,500–2,900</td></tr>
+              <tr><td class="semi">當地專車／打車</td><td class="muted">跨市 7 座 (300)＋送站 (180)＋市內 5 日 (450)</td><td class="right">HK$1,000–1,200</td></tr>
+              <tr><td class="semi">五日餐飲外賣</td><td class="muted">堂食＋美團外賣＋茶館（RMB 550–650/日）</td><td class="right">HK$3,000–3,600</td></tr>
+              <tr><td class="semi">門票雜費</td><td class="muted">輪渡 (RMB 10)＋載陽茶館茶位 (約 RMB 250)</td><td class="right">HK$280–350</td></tr>
+              <tr><td class="semi">五人旅遊保險</td><td class="muted">MoneyHero 拆單方案</td><td class="right">HK$765–850</td></tr>
+              <tr><td class="bold">五人總計</td><td class="muted">全包估算</td><td class="right bold primary-text">HK$10,395–12,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card stack-sm xs">
+        <div class="sm bold">🛡️ 旅遊保險精明買法（照顧 70 歲以上長者）</div>
+        <div class="muted">• <strong>一家三口</strong>：Starr「卓悅遊・尊尚保」非凡計劃，折後約 <strong>HK$95–110/人</strong>（3人約 HK$285–330，醫療 HK$150 萬）。</div>
+        <div class="muted">• <strong>外父＋外母（70+）</strong>：Zurich 蘇黎世「易起行+」綜合計劃，不設年齡上限且醫療 <strong>100% 唔減半</strong>（HK$100 萬醫療＋住院現金＋回港中醫覆診），折後約 <strong>HK$240–260/人</strong>。</div>
+        <div class="muted">• <strong>精簡替代</strong>：5 人全買 Starr 非凡計劃，總保費約 HK$475–550（70+ 醫療上限 HK$50 萬）。</div>
+        <div class="subcard stack-sm" style="gap:3px;">
+          <div class="bold">長輩北上 3 大提醒</div>
+          <div class="muted">1. 出發前抄低保單 <strong>24 小時緊急支援熱線</strong>；內地入院前先致電啟動「住院按金保證」。</div>
+          <div class="muted">2. 標準旅保唔包原有長期病患，務必帶齊平日藥物並多備 2–3 日份量。</div>
+          <div class="muted">3. 高鐵如遇延誤，向車站索取書面延誤證明以便索償。</div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <script src="app.js" type="module"></script>
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    const DAYS = [
+      {
+        id: 'd1', label: 'Day 1', date: '12/20 (日)', city: '香港 → 汕頭',
+        stay: '汕頭・潮尚民宿（金龍大廈）',
+        rainBackup: '改去汕頭開埠文化陳列館／汕頭市博物館，或直接喺萬象城歎茶行街，傍晚返公寓歎外賣。',
+        slots: [
+          { time: '11:58 / 12:55 → 15:00', title: '高鐵直達汕頭站 → 民宿安頓', desc: '香港西九龍直達汕頭站（約 2h15m–2h50m），落車叫六座商務車或兩部快車往金龍大廈安頓（約 10–15 分鐘）。', tag: '交通入住' },
+          {
+            time: '16:30 – 18:00', title: '廣場輪渡睇內海灣日落',
+            desc: '來回僅 RMB 2/人，上二樓甲板吹海風睇日落，全程輕鬆零步行壓力（記得幫兩老著防風外套）。',
+            tag: '原定景點',
+            alts: [
+              { name: '選擇 A：西堤公園（礐石大橋日落＋僑批廣場）', drive: '車程約 20 分鐘', desc: '全平路海濱公園，無遮擋睇礐石大橋鹹蛋黃日落，唔使排隊上船，空間極開揚。', copy: '汕頭西堤公園' },
+              { name: '選擇 B：海濱長廊（華僑公園段）', drive: '車程約 15 分鐘', desc: '平坦觀海步道、綠樹長椅多，方便外父外母隨時坐低吹海風睇夕陽。', copy: '汕頭華僑公園' }
+            ]
+          },
+          {
+            time: '18:30 晚餐（美團外賣）', title: '返公寓開餐：海鮮砂鍋粥＋滷水獅頭鵝',
+            desc: '建議 17:15–17:30 預先落美團外賣：公信路「適口餐廳砂鍋粥」或「桂園砂鍋粥」膏蟹鮮蝦粥＋「蘇南勤記滷鵝」或「春梅里滷鵝館」拼盤＋炒時蔬。',
+            tag: '美團外賣', quickCopies: ['適口餐廳砂鍋粥', '蘇南勤記滷鵝', '春梅里滷鵝館']
+          }
+        ]
+      },
+      {
+        id: 'd2', label: 'Day 2', date: '12/21 (一)', city: '汕頭慢遊',
+        stay: '汕頭・潮尚民宿（金龍大廈）',
+        rainBackup: '上午改去汕頭開埠文化陳列館／汕頭市博物館（免費有暖氣）；下午留萬象城歎茶行街及提早食牛肉火鍋。',
+        slots: [
+          {
+            time: '09:00 – 11:00', title: '汕頭小公園南洋騎樓（平日清靜）',
+            desc: '趁星期一朝早遊客少，慢行影南洋騎樓、順路可食「鎮平粿汁」做早點，行約 1.5 小時即走唔辛苦。',
+            tag: '原定景點', quickCopies: ['汕頭小公園', '鎮平粿汁'],
+            alts: [
+              { name: '選擇 A：中山公園（百年嶺南園林）', drive: '車程約 15 分鐘', desc: '玉鑑湖、九曲橋、紅磚牌坊，星期一朝早主要係本地街坊晨運，全平路多樹蔭。', copy: '汕頭中山公園' },
+              { name: '選擇 B：石炮台公園（崎碌炮台古蹟）', drive: '車程約 15 分鐘', desc: '清代花崗岩圓形古海防炮台，少旅行團、古榕樹光影靚，輕鬆行 45–60 分鐘。', copy: '石炮台公園' }
+            ]
+          },
+          {
+            time: '12:00 午餐（必須堂食）', title: '潮汕鮮牛肉火鍋',
+            desc: '街坊首選「丹霞家常牛肉火鍋店」（近金龍大廈唔使排長龍），或「福合埕（長平國新店）」。點清湯／牛骨鍋底＋吊龍、匙柄、五花趾、手打牛丸，請店員切薄啲俾長輩灼全熟。',
+            tag: '堂食必試', quickCopies: ['丹霞家常牛肉火鍋店', '福合埕牛肉丸']
+          },
+          { time: '14:00 – 16:30', title: '返公寓午休充電', desc: '專登預留俾外父外母午睡休息，養足精神傍晚再輕鬆行。', tag: '長輩午休' },
+          {
+            time: '16:30 – 18:30', title: '萬象城歎茶行街 / 龍眼南路掃小食',
+            desc: '步行 10 分鐘去萬象城歎鴨屎香茶飲，或錯峰行龍眼南路／居民區買小食。',
+            tag: '原定景點',
+            alts: [
+              { name: '選擇 A：東海岸公園（津灣公園段看海）', drive: '車程約 15–20 分鐘', desc: '新區闊落海濱長廊直望外海，完全唔逼人，黃昏海面金光閃閃啱影家庭大合照。', copy: '汕頭津灣公園' },
+              { name: '選擇 B：星湖公園（市中心湖畔漫步）', drive: '車程約 5–8 分鐘（極近民宿）', desc: '龍湖區清靜湖畔公園，步道平坦，行完幾分鐘即返金龍大廈開餐。', copy: '汕頭星湖公園' }
+            ]
+          },
+          {
+            time: '18:30 晚餐（美團外賣 / 暖胃土雞鍋）', title: '返公寓歎珠江路腸粉、蠔烙、反沙芋頭／創新土雞火鍋',
+            desc: '想輕鬆喺房食就叫美團外賣（腸粉、蠔烙、反沙芋頭、甘草水果＋陳悠悠夜茶點心）；想出街食熱鍋可揀本地人冬天至愛「創新土雞火鍋」。',
+            tag: '外賣 / 堂食', quickCopies: ['創新土雞火鍋', '陳悠悠潮汕夜茶排檔', '普寧反沙蕃薯芋頭']
+          }
+        ]
+      },
+      {
+        id: 'd3', label: 'Day 3', date: '12/22 (二)', city: '汕頭 → 潮州',
+        stay: '潮州・曉悅樓民宿（西榮路悅園小區）',
+        rainBackup: '下午改去潮州博物館或中國瓷都陳列館（全室內）；晚上留喺曉悅樓大餐枱歎美團外賣。',
+        slots: [
+          {
+            time: '09:00 – 10:30', title: '睡到自然醒＋街坊早餐 → 10:30 退房',
+            desc: '早餐可食民宿周邊「三姐妹腸粉（萬安花園店）」或「老胡牛肉粿」。10:30 搭預約 7 座商務車（別克 GL8）門對門直入潮州，車程約 1 小時（RMB 250–350）。',
+            tag: '跨市專車', quickCopies: ['三姐妹腸粉(萬安花園店)', '老胡牛肉粿']
+          },
+          {
+            time: '11:30 – 15:30', title: '入住曉悅樓＋潮州街坊午餐＋午休',
+            desc: '喺西新／南較居民區食熱辣辣「南較創新牛肉粿條」或「雷記粿條麵腸粉」＋鹹水粿，食完返曉悅樓輕鬆午休。',
+            tag: '堂食＋午休', quickCopies: ['南較創新牛肉粿條', '雷記粿條麵腸粉']
+          },
+          {
+            time: '16:30 – 18:00', title: '廣濟門濱江長廊散步＋17:30 睇「過河拆橋」',
+            desc: '免費喺廣濟門城樓外濱江長廊散步，17:30 遠觀廣濟橋撤走中間浮船嘅奇景。',
+            tag: '原定景點', quickCopies: ['廣濟門城樓'],
+            alts: [
+              { name: '選擇 A：潮州西湖公園（涵碧樓＋環湖夕陽）', drive: '步行 11 分鐘（搭車 3 分鐘）', desc: '冬日湖水平靜，垂柳石橋配夕陽極有詩意，全平路零壓力，行完返曉悅樓最省力。', copy: '潮州西湖公園' },
+              { name: '選擇 B：韓江東岸江畔步道（廣濟橋對岸）', drive: '車程約 10 分鐘', desc: '遊客少一半，反方向遠眺整排古城牆、廣濟門同廣濟橋全景，亮燈後更易影靚相。', copy: '潮州韓文公祠江畔' }
+            ]
+          },
+          {
+            time: '18:30 晚餐＋20:00 燈光秀', title: '潮州熟食打冷／白粥＋廣濟橋免費燈光秀',
+            desc: '晚餐揀居民區「楓春白粥」或「樓下大排檔（新洋路）」（避開生醃，主力點普寧豆醬焗魚、滷味、熱炒時蔬配綿滑白粥）；20:00 可順道睇免費廣濟橋燈光秀。',
+            tag: '堂食 / 外賣', quickCopies: ['楓春白粥', '樓下大排檔(新洋路)']
+          }
+        ]
+      },
+      {
+        id: 'd4', label: 'Day 4', date: '12/23 (三)', city: '潮州古城慢活',
+        stay: '潮州・曉悅樓民宿（西榮路悅園小區）',
+        rainBackup: '上午轉去潮州博物館或中國瓷都陳列館；下午提早入載陽茶館聽雨歎茶睇潮劇；晚上返民宿歎外賣。',
+        slots: [
+          {
+            time: '08:30 早餐（極近曉悅樓）', title: '西新市場街坊早餐體驗',
+            desc: '行去西華新樂園西新市場周邊食阿明／阿光腸粉、玉記豬腳圈、陳記現磨無糖豆漿，十零蚊食到飽零遊客溢價！',
+            tag: '街坊早餐', quickCopies: ['潮州西新市場']
+          },
+          {
+            time: '09:30 – 12:00', title: '開元寺祈福＋牌坊街買手信',
+            desc: '平日慢遊千年古剎開元寺，再去牌坊街買腐乳餅、老香黃、鳳凰單叢茶葉（唔好喺主街食正餐），行累即叫車。',
+            tag: '原定景點', quickCopies: ['潮州開元寺', '潮州牌坊街'],
+            alts: [
+              { name: '選擇 A：己略黃公祠＋許駙馬府（古宅木雕精華）', drive: '車程約 10 分鐘', desc: '避開主街人流，欣賞「潮州木雕第一絕」金漆木雕同宋代古府第，全平地庭院，長輩超欣賞。', copy: '己略黃公祠' },
+              { name: '選擇 B：青龍古廟（安濟聖王廟）＋南堤散步', drive: '車程約 10 分鐘', desc: '屋頂滿佈潮汕「嵌瓷」工藝且少旅行團，參觀完喺廟外平坦南堤江邊散步。', copy: '潮州青龍古廟' }
+            ]
+          },
+          {
+            time: '12:00 午餐（堂食）', title: '潮州老字號滷鵝飯 或 居民區牛肉火鍋',
+            desc: '想再食牛肉火鍋可去「官塘弟少堅牛肉火鍋（南較店）」或「官塘潮味鮮（潮楓路）」（唔使入牌坊街排隊）。',
+            tag: '堂食推介', quickCopies: ['官塘弟少堅牛肉火鍋(南較店)', '官塘潮味鮮牛肉火鍋']
+          },
+          {
+            time: '14:30 – 16:30', title: '載陽茶館歎鳳凰單叢功夫茶＋睇潮劇',
+            desc: '坐足 2 小時歎熱騰騰鳳凰單叢、食茶點、欣賞現場潮劇表演，外父外母最鍾意嘅節目！',
+            tag: '原定景點', quickCopies: ['載陽茶館'],
+            alts: [
+              { name: '選擇 A：淡浮院（中式園林＋書法碑林＋湖景）', drive: '車程約 15–20 分鐘', desc: '位處硯峰山麓嘅清靜中式大園林，有湖泊亭台同書法石刻，平日下午遊人極少。', copy: '潮州淡浮院' },
+              { name: '選擇 B：甲第巷古民居群＋老宅清靜茶舍', drive: '車程約 8 分鐘', desc: '睇明清大戶人家老宅（大夫第、資政第），再入四合院茶舍靜靜哋歎茶。', copy: '潮州甲第巷' }
+            ]
+          },
+          {
+            time: '18:00 晚餐（美團外賣最後衝刺）', title: '返曉悅樓叫齊心水潮州菜大餐',
+            desc: '17:15 提早落單：「阿榮砂鍋粥」鮮蝦蟹粥（備註清淡）＋「西門鱔魚粿條」猛火炒粿條＋「阿雄／湘記滷鵝」＋「順伯反沙屋／厝角頭」熱鴨母捻甜湯。',
+            tag: '美團外賣', quickCopies: ['阿榮砂鍋粥', '西門鱔魚粿條', '阿雄滷鵝', '順伯反沙屋']
+          }
+        ]
+      },
+      {
+        id: 'd5', label: 'Day 5', date: '12/24 (四)', city: '潮州 → 香港',
+        stay: '平安夜返抵香港（避開聖誕正日人潮）',
+        rainBackup: '留喺曉悅樓歎早午餐外賣，10:30 直接坐 7 座專車直達高鐵潮汕站。',
+        slots: [
+          {
+            time: '09:00 – 10:00', title: '輕鬆早午餐＋真空打包手打牛丸／魚丸',
+            desc: '去「香頓牛雜（潮楓店）」或「南較創新牛肉粿條」食最後一餐熱牛雜粿條；順手買新鮮手打熟牛肉丸／牛筋丸／馬鮫魚丸，叫店家<strong>抽真空配冰袋放保溫袋</strong>帶返香港。',
+            tag: '早午餐＋手信', quickCopies: ['香頓牛雜(潮楓店)', '老大魚丸'],
+            alts: [
+              { name: '選擇 A：鳳凰洲公園（鳳凰台古塔江景）', drive: '車程約 10 分鐘', desc: '韓江邊平坦江景公園，有明代古蹟鳳凰台同大草地，朝早空氣清新影最後一輪相。', copy: '潮州鳳凰洲公園' },
+              { name: '選擇 B：北閣佛燈外圍江畔步道', drive: '車程約 10 分鐘', desc: '唔使爬樓梯，只喺下方平坦江濱步道遠觀古亭配韓江景色。', copy: '潮州北閣佛燈' }
+            ]
+          },
+          {
+            time: '10:30 – 11:30', title: '10:00 退房 → 7 座專車往高鐵潮汕站',
+            desc: '由曉悅樓搭預約 7 座專車直達潮汕站（車程約 35–40 分鐘，約 RMB 180），預留充足時間安檢入閘。',
+            tag: '送站專車', quickCopies: ['潮汕站']
+          },
+          { time: '中午班次 → 約 14:30', title: '高鐵直達香港西九龍', desc: '車程約 2h15m–2h30m，下晝輕鬆返到香港準備過平安夜！', tag: '返程高鐵' }
+        ]
+      }
+    ];
+
+    const FOODS = [
+      { city: 'shantou', local: true, mode: 'dinein', cat: '牛肉火鍋', name: '丹霞家常牛肉火鍋店', area: '龍湖區丹霞／萬象城周邊（極近金龍大廈）', dishes: '牛骨清湯鍋底、吊龍、匙柄、五花趾、手打牛丸', tip: '本地街坊常去，自家屠宰場鮮牛直供，唔使似網紅店排幾粒鐘；請店員切薄灼全熟。' },
+      { city: 'shantou', local: true, mode: 'both', cat: '砂鍋粥／家常菜', name: '適口餐廳砂鍋粥（公信路總店）', area: '公信路（行路或搭車 5 分鐘即達）', dishes: '膏蟹鮮蝦海鮮砂鍋粥、潮汕熱炒家常菜', tip: '幾十年街坊食堂，砂鍋粥火候足、坐滿本地家庭客；外賣備註少鹽清淡。' },
+      { city: 'shantou', local: true, mode: 'dinein', cat: '冬季暖胃鍋', name: '創新土雞火鍋', area: '龍湖區周邊', dishes: '清甜滋補土雞火鍋、新鮮雞肉、時蔬', tip: '汕頭本地人冬天除牛肉火鍋外至愛，湯底清甜暖胃，極啱 12 月底帶外父外母食。' },
+      { city: 'shantou', local: true, mode: 'delivery', cat: '滷水獅頭鵝', name: '蘇南勤記滷鵝', area: '龍湖區（建議叫美團外賣）', dishes: '古法滷水獅頭鵝拼盤、鵝肉、鵝翅、鵝掌', tip: '四代傳承老字號，用瑤柱蝦米十幾種香料滷製，本地人都買返屋企斬料加餸。' },
+      { city: 'shantou', local: true, mode: 'both', cat: '街坊早餐', name: '三姐妹腸粉（萬安花園店）', area: '龍湖居民小區內', dishes: '皮薄料足潮汕腸粉（豬肉／蛋／鮮蝦）', tip: '藏身屋苑嘅街坊店，價錢貼地無景區溢價，朝早堂食或叫外賣一流。' },
+      { city: 'shantou', local: true, mode: 'both', cat: '牛肉粿條', name: '老胡牛肉粿', area: '杏園街居民區', dishes: '沙茶醬乾撈牛肉粿條、鮮牛肉牛雜湯', tip: '藏身居民區老字號，牛骨湯鮮甜，乾粿拌沙茶醬極香；外賣記得「湯粉分離」。' },
+      { city: 'shantou', local: true, mode: 'dinein', cat: '傳統早午餐', name: '鎮平粿汁', area: '金平區鎮平路（逛小公園順路）', dishes: '滷水粿汁配滷大腸、五花肉、滷蛋、豆干', tip: '老城區街坊由細食到大嘅平價名店，十幾蚊熱呼呼一碗超暖胃。' },
+      { city: 'shantou', local: false, mode: 'dinein', cat: '牛肉火鍋', name: '福合埕牛肉丸（長平國新店）', area: '長平路（近萬象城）', dishes: '吊龍、五花趾、匙柄、手打牛肉丸、苦瓜排骨鍋底', tip: '口碑穩陣老品牌，就近萬象城；最後可買真空包裝牛肉丸。' },
+      { city: 'shantou', local: false, mode: 'delivery', cat: '滷水獅頭鵝', name: '春梅里滷鵝館', area: '龍湖／金平外賣覆蓋', dishes: '180天全鵝拼盤、鵝肉、鵝翅、豉油王爆炒鵝腸', tip: '五十年老字號，配蒜泥白醋好解膩，返公寓配白飯一流。' },
+      { city: 'shantou', local: false, mode: 'both', cat: '海鮮砂鍋粥', name: '桂園砂鍋粥（長平路）', area: '長平路（送金龍大廈極快）', dishes: '膏蟹鮮蝦砂鍋粥、豆醬焗膏蟹、金不換炒薄殼', tip: '近三十年老店，性價比高且送萬象城一帶極快。' },
+      { city: 'shantou', local: false, mode: 'both', cat: '豬肚粿條', name: '橋下豬肚', area: '汕頭市區', dishes: '三拼粿條湯（豬肚、豬尾、豬肚丸）、魚皮餃', tip: '豬肚洗得極乾淨爽脆，冬天飲碗熱胡椒湯非常暖胃。' },
+      { city: 'shantou', local: false, mode: 'delivery', cat: '宵夜茶點', name: '陳悠悠·潮汕夜茶排檔', area: '龍湖區（開至凌晨 3:30）', dishes: '牛肉陳村粉、黃金大油條配熱豆漿、芋泥糖沙翁', tip: '外賣叫幾籠熱點心返公寓當宵夜超正。' },
+      { city: 'shantou', local: false, mode: 'delivery', cat: '甜品手信', name: '普寧反沙蕃薯芋頭 / 如如糯米舖 / 老大魚丸', area: '龍眼南路／達濠手信', dishes: '反沙芋頭蕃薯、鮮果糯米糍、真空手打馬鮫魚丸', tip: '食完大餐叫返去睇電視食；後生想試潮汕醃海鮮可單點「瑞嬌嫲嫲」熟醃系列。' },
+      { city: 'chaozhou', local: true, mode: 'dinein', cat: '街坊早餐市場', name: '西新市場周邊早餐', area: '西華新樂園（極近曉悅樓）', dishes: '阿明／阿光腸粉、玉記豬腳圈、陳記現磨豆漿、粿條攤', tip: '潮州人每日買餸食早餐核心地帶，完全零景區溢價，十零蚊食到飽。' },
+      { city: 'chaozhou', local: true, mode: 'dinein', cat: '牛肉火鍋', name: '官塘弟少堅牛肉火鍋（南較店）', area: '南較路（搭車 5–8 分鐘）', dishes: '吊龍、五花趾、匙柄、手打牛筋丸、鑊氣炒粿條', tip: '開喺居民主幹道，避開牌坊街遊客分店，牛肉一樣新鮮、價錢實在唔使點排隊。' },
+      { city: 'chaozhou', local: true, mode: 'dinein', cat: '牛肉火鍋', name: '官塘潮味鮮牛肉火鍋（潮楓路）', area: '潮楓路（搭車 5–8 分鐘）', dishes: '鮮切黃牛肉、牛骨清湯底、濕炒牛肉粿條', tip: '街坊日常幫襯嘅潮楓路牛肉店，環境乾淨唔逼人。' },
+      { city: 'chaozhou', local: true, mode: 'both', cat: '牛肉／牛雜粿條', name: '南較創新牛肉粿條（南較路店）', area: '南較路（極近曉悅樓）', dishes: '鮮牛肉粿條湯、乾撈牛肉粿條配沙茶醬', tip: '潮州街坊飯堂，牛肉嫩滑湯頭鮮甜；同區仲有「雷記粿條麵腸粉（永護路）」及「香頓牛雜（潮楓店）」。' },
+      { city: 'chaozhou', local: true, mode: 'both', cat: '夜粥／打冷', name: '楓春白粥（楓春南路）', area: '楓春南路', dishes: '潮州白粥（糜）、普寧豆醬焗魚、滷味拼盤、熱炒時蔬', tip: '本地人宵夜大本營！避開生醃區，主力點熟食熱炒配綿滑白粥，長輩食得清淡舒服。' },
+      { city: 'chaozhou', local: true, mode: 'both', cat: '大排檔／砂鍋粥', name: '樓下大排檔（新洋路）', area: '新洋路（同區：囍潮砂鍋粥大排檔）', dishes: '海鮮砂鍋粥、濕炒牛肉粿條、各式潮州熱炒', tip: '居民區大排檔鑊氣十足，適合晚餐堂食或叫外賣返曉悅樓。' },
+      { city: 'chaozhou', local: true, mode: 'both', cat: '鑊氣炒粿條', name: '西門鱔魚粿條', area: '新橋東路（近古城外圍，開至凌晨 3:00）', dishes: '現殺猛火快炒鱔魚粿條、牛肉炒粿條', tip: '居民巷仔老店，全熟夠鑊氣完全唔腥，晚餐或宵夜外賣一流。' },
+      { city: 'chaozhou', local: true, mode: 'delivery', cat: '傳統街坊小食', name: '吳進平小食店', area: '西馬路（路邊老攤）', dishes: '潮州春捲、豬腳圈、鼠殼粿', tip: '街坊口碑極佳嘅傳統小食攤，無花巧裝修，買返民宿趁熱分食一流。' },
+      { city: 'chaozhou', local: false, mode: 'delivery', cat: '海鮮砂鍋粥', name: '阿榮砂鍋粥（永護路店）', area: '永護路（美團外賣首選）', dishes: '鮮蝦拼螃蟹砂鍋粥、鹹蛋黃小油條', tip: '三十年排隊老店，現熬較需時，務必提早 45 分鐘落單並備註「清淡／少鹹」。' },
+      { city: 'chaozhou', local: false, mode: 'delivery', cat: '滷水獅頭鵝', name: '阿雄滷鵝 / 湘記滷鵝 / 劉卜滷鵝', area: '潮州市區（美團外賣首選）', dishes: '獅頭鵝滷水拼盤（鵝肉、鵝翅、鵝掌）、特級粉肝', tip: '阿雄／湘記偏鹹香口；劉卜粉肝入口即化但滷汁偏甜，按長輩口味揀。' },
+      { city: 'chaozhou', local: false, mode: 'delivery', cat: '地道甜品小食', name: '順伯反沙屋 / 厝角頭甜品 / 永記小食店', area: '古城周邊', dishes: '反沙鹹蛋黃芋頭、熱鴨母捻、草粿、鹹水粿、麥粿', tip: '逛完開元寺買返民宿或者直接叫美團下午茶外賣。' }
+    ];
+
+    const SNACKS = [
+      { cat: 'savory', warm: true, name: '潮汕蠔烙', price: 'RMB 20–35/份', desc: '番薯粉漿加鮮蠔、雞蛋半煎炸，外脆內糯，點魚露極鮮。', tip: '必試！要即整熱食先脆，五個人叫一份分嚟試啱啱好。' },
+      { cat: 'savory', warm: true, name: '鹹水粿', price: 'RMB 5–10/份', desc: '米漿蒸成小碗狀，中間放滿炒香菜脯粒，軟滑鹹香。', tip: '清淡易消化，外父外母實鍾意！' },
+      { cat: 'savory', warm: true, name: '潮汕腸粉', price: 'RMB 8–15/份', desc: '皮薄料足（豬肉、蛋、生菜、蝦／蠔）。', tip: '汕頭偏醬油底，潮州偏花生醬／芝麻醬底。' },
+      { cat: 'savory', warm: true, name: '傳統粿品（紅桃粿／鼠殼粿／菜頭粿）', price: 'RMB 3–6/個', desc: '外皮煙韌，內餡有糯米花生、韭菜、綠豆或蘿蔔。', tip: '叫檔主即場煎到兩面金黃香脆先食，飽肚唔好買太多。' },
+      { cat: 'savory', warm: true, name: '粿汁', price: 'RMB 12–20/碗', desc: '寬身米漿皮淋滷水汁，配滷大腸、五花肉、豆干等。', tip: '熱呼呼好暖胃，早餐或下午茶墊肚一流。' },
+      { cat: 'savory', warm: true, name: '普寧炸豆干', price: 'RMB 8–15/份', desc: '外皮金黃薄脆、裡面嫩滑似豆腐花，必點韭菜鹽水。', tip: '即炸超燙口，小心吹凍先咬。' },
+      { cat: 'savory', warm: true, name: '腐乳雞翅', price: 'RMB 6–10/隻', desc: '南乳醃製後即炸，外酥內嫩帶淡淡腐乳鹹香。', tip: '香口過癮但略熱氣，分住試味就夠。' },
+      { cat: 'savory', warm: true, name: '潮州春餅 / 豬腳圈', price: 'RMB 3–6/個', desc: '春餅包綠豆畔冬菇蝦米；豬腳圈係芋頭粒加黑豆炸餅。', tip: '街邊平價炸物，買一兩個趁熱試下味。' },
+      { cat: 'savory', warm: true, name: '牛肉餅 / 炸蝦棗', price: 'RMB 10–18/份', desc: '手打牛肉餅或鮮蝦肉炸成小塊，彈牙多汁。', tip: '買細份趁熱分食，當口痕小食好正。' },
+      { cat: 'sweet', warm: true, name: '鴨母捻', price: 'RMB 10–15/碗', desc: '潮州特色大湯圓（芋泥／芝麻／紅豆餡）配白果銀耳甜湯。', tip: '冬天食熱嘅極舒服暖胃，長輩必愛！' },
+      { cat: 'sweet', warm: true, name: '反沙芋頭 / 蕃薯', price: 'RMB 15–25/份', desc: '炸香芋頭條外裹白糖霜，外酥帶焦糖香、內裡粉糯。', tip: '超好食但易膩，五人分一份剛剛好。' },
+      { cat: 'sweet', warm: false, name: '糖蔥薄餅', price: 'RMB 5–8/卷', desc: '薄春捲皮包酥脆麥芽糖蔥、芝麻、花生碎同芫荽。', tip: '鬆化唔黏牙；唔食芫荽記得講「走芫荽」。' },
+      { cat: 'sweet', warm: false, name: '草粿', price: 'RMB 5–8/碗', desc: '潮汕版黑涼粉，撒幼白糖或紅糖，清熱滑溜。', tip: '偏涼性，12 月底唔建議長輩食太多。' },
+      { cat: 'sweet', warm: true, name: '綠豆爽 / 清心丸甜湯', price: 'RMB 8–12/碗', desc: '去皮綠豆煮到起沙唔爛，清心丸煙韌清甜滋潤。', tip: '可揀熱食，行到口乾飲一碗好舒服。' },
+      { cat: 'sweet', warm: false, name: '腐乳餅 / 朥餅', price: 'RMB 3–5/個（盒 15–25）', desc: '傳統潮式酥餅，腐乳餅鹹甜帶酒香，朥餅有豆沙餡。', tip: '牌坊街老店可單買試食，啱口味先買盒做手信。' },
+      { cat: 'drink', warm: false, name: '甘草水果 / 梅汁水果', price: 'RMB 15–28/斤', desc: '新鮮切件水果拌甘草汁、南薑末、話梅粉，酸甜開胃。', tip: '防伏位：問清「每斤」定「每兩」！推介青芒、番石榴、蓮霧。' },
+      { cat: 'drink', warm: false, name: '鮮榨油柑汁 / 橄欖汁', price: 'RMB 15–25/杯', desc: '入口微澀，幾秒後滿口回甘生津，超級消滯解膩。', tip: '食完牛肉火鍋飲一流；油柑偏寒建議揀「去冰／常溫」。' },
+      { cat: 'drink', warm: true, name: '鴨屎香單叢奶茶 / 檸檬茶', price: 'RMB 12–20/杯', desc: '潮州鳳凰單叢茶底手打，茶香極濃唔死甜。', tip: '可叫「少糖／熱飲」俾外父外母。' },
+      { cat: 'drink', warm: false, name: '潮汕果汁冰', price: 'RMB 15–25/杯', desc: '鮮果加冰沙真材實料（芒果、草莓、牛油果最受歡迎）。', tip: '較凍，適合後生一輩同 12 歲女兒飲。' }
+    ];
+
+    const CHECKLISTS = {
+      family: [
+        { section: '一、行前預訂與手機 App 準備', items: [
+          { id: 'f1', text: '往返高鐵票（5人二等座）：12/20 西九龍→汕頭（建議 11:58/12:55）；12/24 潮汕→西九龍' },
+          { id: 'f2', text: '核實兩地民宿細節：金龍大廈（雙衛／背馬路隔音）＋曉悅樓（整層雙衛／專車駛入小區樓下／K 房噪音）' },
+          { id: 'f3', text: '預約跨市 7 座商務專車（別克 GL8）：Day 3 汕頭→潮州（RMB 250–350）及 Day 5 潮州→潮汕站（RMB 180）' },
+          { id: 'f4', text: '測試高德地圖／滴滴打車 App（確認綁卡付款成功，五人可叫六座商務車或兩部快車）' },
+          { id: 'f5', text: '美團外賣 App 預先收藏兩間民宿地址（金龍大廈／西榮路悅園小區）' },
+          { id: 'f6', text: '購買五人旅遊保險（Starr 非凡 3 人＋Zurich 易起行+ 2 位長者）並抄低 24 小時緊急支援熱線' }
+        ]},
+        { section: '二、證件、預算與三人行李（爸・媽・12歲女兒）', items: [
+          { id: 'f7', text: '一家三口回鄉證正本＋儲存高鐵、民宿、專車及保單電子截圖' },
+          { id: 'f8', text: '準備內地流動數據卡／漫遊、支付寶／微信支付餘額及少量人民幣現金' },
+          { id: 'f9', text: '三人洋蔥式衣物（日間 18–20°C / 早晚 11–13°C）：防風外套／輕薄羽絨、長袖內搭、好行波鞋、輕便摺疊傘' },
+          { id: 'f10', text: '12 歲女兒高鐵車程用品（耳機／閱讀物）＋相機／手機及充電寶' },
+          { id: 'f11', text: '手信收納袋／摺疊保溫袋（預留裝牌坊街手信＋Day 5 真空手打牛肉丸連冰袋）' }
+        ]}
+      ],
+      elders: [
+        { section: '一、天氣與保暖穿搭（洋蔥式穿法最穩陣）', items: [
+          { id: 'e1', text: '防風外套或輕薄羽絨 1 件（早晚 11–13°C，輪渡及韓江邊海風較大，防風最緊要）' },
+          { id: 'e2', text: '保暖內搭＋長袖上衣（5 日份，日間 18–20°C 頗和暖，入室內方便穿脫）' },
+          { id: 'e3', text: '舒適防滑平底鞋／波鞋 1 對（適合小公園、開元寺及牌坊街慢行）' },
+          { id: 'e4', text: '輕便帽子或頸巾（吹海風或早晚出門保護頭頸部不受涼）' }
+        ]},
+        { section: '二、證件、藥物與隨身物品', items: [
+          { id: 'e5', text: '高鐵乘車證件（回鄉證正本，12/20 去程及 12/24 回程過關安檢必備）' },
+          { id: 'e6', text: '平日長期服用藥物（務必帶齊並多備 2–3 日份量）＋個人日常必需品' },
+          { id: 'e7', text: '保溫水壺（方便隨時飲溫熱開水）' },
+          { id: 'e8', text: '少量人民幣零錢（大部分消費由家人統一結算，大件行李由家人及司機搬運）' }
+        ]}
+      ]
+    };
+
+    let activeDay = 'd1', foodCity = 'all', snackCat = 'all', checkGroup = 'family';
+    let openAlts = {}, checkedMap = {}, toastTimer = null;
+    try { const s = localStorage.getItem('chaoshan_2026_offline_cl'); if (s) checkedMap = JSON.parse(s); } catch (e) {}
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function copyText(text, label) {
+      const done = () => showToast(`已複製「${label || text}」，可直接貼去美團／高德！`);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else { fallbackCopy(text, done); }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); cb();
+    }
+    function esc(s) { return s.replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+    function toggleLargeText() {
+      const on = document.body.classList.toggle('large-text');
+      document.getElementById('btn-large-text').textContent = on ? '字體：長輩大字' : '字體：標準';
+    }
+    function toggleRainPanel() { document.getElementById('rain-panel').classList.toggle('hidden'); }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.className = 'tab-btn ' + (b.dataset.tab === tab ? 'btn-primary' : '');
+      });
+    }
+
+    function renderDayPills() {
+      document.getElementById('day-pills').innerHTML = DAYS.map(d =>
+        `<button class="${d.id === activeDay ? 'btn-primary' : ''}" onclick="selectDay('${d.id}')">${d.label}・${d.date}</button>`
+      ).join('');
+    }
+    function selectDay(id) { activeDay = id; renderDayPills(); renderDayContent(); }
+    function toggleAlt(k) { openAlts[k] = !openAlts[k]; renderDayContent(); }
+
+    function renderDayContent() {
+      const day = DAYS.find(d => d.id === activeDay);
+      const head = `
+        <div class="card stack-sm" style="gap:6px;">
+          <div class="between" style="flex-wrap:wrap;">
+            <div class="md bold">${day.label}｜${day.date}・${day.city}</div>
+            <span class="pill pill-sec">${day.stay}</span>
+          </div>
+          <div class="xs muted">☔ <strong>本日雨天後備</strong>：${day.rainBackup}</div>
+        </div>`;
+      const body = day.slots.map((s, idx) => {
+        const k = day.id + '_' + idx;
+        const copies = (s.quickCopies || []).map(c =>
+          `<button onclick="copyText('${esc(c)}','${esc(c)}')">📋 ${c}</button>`
+        ).join('');
+        const alts = (s.alts && s.alts.length) ? `
+          <div class="divider">
+            <button class="btn-ghost xs" onclick="toggleAlt('${k}')">
+              ${openAlts[k] ? '▾ 收起同一時段 2 個替代景色選擇' : '▸ 想換個清靜景點？睇同一時段 2 個平路後備選擇'}
+            </button>
+            ${openAlts[k] ? `<div class="stack-sm" style="margin-top:8px;">
+              ${s.alts.map(a => `
+                <div class="subcard stack-sm" style="gap:4px;">
+                  <div class="between">
+                    <span class="xs bold">${a.name}</span>
+                    <button class="btn-ghost xs" onclick="copyText('${esc(a.copy)}','${esc(a.copy)}')">複製定位</button>
+                  </div>
+                  <div class="xs muted">🚗 ${a.drive}</div>
+                  <div class="xs muted">${a.desc}</div>
+                </div>`).join('')}
+            </div>` : ''}
+          </div>` : '';
+        return `
+          <div class="card stack-sm" style="gap:6px;">
+            <div class="between" style="align-items:center;">
+              <span class="xs mono bold primary-text">${s.time}</span>
+              <span class="pill pill-sec">${s.tag}</span>
+            </div>
+            <div class="sm bold">${s.title}</div>
+            <div class="xs muted">${s.desc}</div>
+            ${copies ? `<div class="row">${copies}</div>` : ''}
+            ${alts}
+          </div>`;
+      }).join('');
+      document.getElementById('day-content').innerHTML = head + body;
+    }
+
+    function setFoodCity(c) {
+      foodCity = c;
+      document.querySelectorAll('.fcity-btn').forEach(b => {
+        b.className = 'fcity-btn ' + (b.dataset.fcity === c ? 'btn-primary' : '');
+      });
+      renderFood();
+    }
+    function renderFood() {
+      const q = (document.getElementById('food-search').value || '').trim().toLowerCase();
+      const onlyLocal = document.getElementById('only-local-toggle').checked;
+      const mode = document.getElementById('food-mode').value;
+      const list = FOODS.filter(f => {
+        if (foodCity !== 'all' && f.city !== foodCity) return false;
+        if (onlyLocal && !f.local) return false;
+        if (mode === 'delivery' && f.mode === 'dinein') return false;
+        if (mode === 'dinein' && f.mode === 'delivery') return false;
+        if (q && !`${f.name} ${f.cat} ${f.dishes} ${f.area} ${f.tip}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const wrap = document.getElementById('food-list');
+      if (!list.length) { wrap.innerHTML = '<div class="card xs muted" style="text-align:center;">搵唔到符合條件嘅食店。</div>'; return; }
+      wrap.innerHTML = list.map(f => {
+        const modeLabel = f.mode === 'dinein' ? '🔥 必須堂食' : (f.mode === 'delivery' ? '🛵 美團外賣首選' : '🍽️ 堂食／外賣皆可');
+        const copyName = f.name.split('/')[0].trim();
+        return `
+          <div class="card stack-sm" style="gap:6px;">
+            <div class="between">
+              <div class="stack-sm" style="gap:4px;">
+                <div class="row">
+                  <span class="pill pill-sec">${f.city === 'shantou' ? '汕頭' : '潮州'}・${f.cat}</span>
+                  ${f.local ? '<span class="pill pill-primary">⭐ 本地街坊首選</span>' : ''}
+                  <span class="xs muted">${modeLabel}</span>
+                </div>
+                <div class="sm bold">${f.name}</div>
+              </div>
+              <button class="link-text" style="flex-shrink:0;" onclick="copyText('${esc(copyName)}','${esc(copyName)}')">📋 複製店名</button>
+            </div>
+            <div class="xs muted">📍 ${f.area}</div>
+            <div class="xs"><strong>必點</strong>：${f.dishes}</div>
+            <div class="subcard xs muted">💡 ${f.tip}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function setSnackCat(c) {
+      snackCat = c;
+      document.querySelectorAll('.scat-btn').forEach(b => {
+        b.className = 'scat-btn ' + (b.dataset.scat === c ? 'btn-primary' : '');
+      });
+      renderSnacks();
+    }
+    function renderSnacks() {
+      const list = SNACKS.filter(s => snackCat === 'all' || s.cat === snackCat);
+      document.getElementById('snack-list').innerHTML = list.map(s => `
+        <div class="card stack-sm" style="gap:6px; justify-content:space-between;">
+          <div class="stack-sm" style="gap:5px;">
+            <div class="between">
+              <span class="sm bold">${s.name}</span>
+              <span class="xs bold primary-text" style="flex-shrink:0;">${s.price}</span>
+            </div>
+            <div><span class="pill pill-sec">${s.warm ? '♨️ 熱食暖胃（長輩啱）' : '❄️ 偏涼／常溫'}</span></div>
+            <div class="xs muted">${s.desc}</div>
+          </div>
+          <div class="divider xs">👉 ${s.tip}</div>
+        </div>`).join('');
+    }
+
+    function setCheckGroup(g) {
+      checkGroup = g;
+      document.querySelectorAll('.cgroup-btn').forEach(b => {
+        b.className = 'cgroup-btn ' + (b.dataset.cgroup === g ? 'btn-primary' : '');
+      });
+      renderChecklist();
+    }
+    function toggleCheck(id) {
+      checkedMap[id] = !checkedMap[id];
+      try { localStorage.setItem('chaoshan_2026_offline_cl', JSON.stringify(checkedMap)); } catch (e) {}
+      renderChecklist();
+    }
+    function resetChecklist() {
+      CHECKLISTS[checkGroup].forEach(sec => sec.items.forEach(it => { delete checkedMap[it.id]; }));
+      try { localStorage.setItem('chaoshan_2026_offline_cl', JSON.stringify(checkedMap)); } catch (e) {}
+      renderChecklist(); showToast('已重設本清單勾選狀態');
+    }
+    function renderChecklist() {
+      const secs = CHECKLISTS[checkGroup];
+      let total = 0, done = 0;
+      secs.forEach(s => s.items.forEach(i => { total++; if (checkedMap[i.id]) done++; }));
+      const pct = total ? Math.round(done / total * 100) : 0;
+      document.getElementById('check-progress-text').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('check-progress-bar').style.width = pct + '%';
+      document.getElementById('checklist-items').innerHTML = secs.map(s => `
+        <div class="card stack-sm">
+          <div class="sm bold">${s.section}</div>
+          ${s.items.map(i => `
+            <label class="check-row">
+              <input type="checkbox" ${checkedMap[i.id] ? 'checked' : ''} onchange="toggleCheck('${i.id}')" />
+              <span class="xs ${checkedMap[i.id] ? 'line-through' : ''}">${i.text}</span>
+            </label>`).join('')}
+        </div>`).join('');
+    }
+
+    switchTab('itinerary'); renderDayPills(); renderDayContent();
+    setFoodCity('all'); setSnackCat('all'); setCheckGroup('family');
+  </script>
 </body>
 </html>
