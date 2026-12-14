@@ -21,6 +21,12 @@
       --sec: #efe8de;
       --sec-fg: #4a3d35;
       --accent: #2c6252;
+      --warn-bg: #fff4e5;
+      --warn-border: #f0c27b;
+      --warn-fg: #7a4100;
+      --cool-bg: #eef5fb;
+      --cool-border: #b6d4ee;
+      --cool-fg: #1b4d7a;
       --link: #9c3d28;
       --shadow: 0 1px 3px rgba(31, 26, 23, 0.06);
     }
@@ -36,6 +42,12 @@
         --sec: #2f2924;
         --sec-fg: #e3d8ce;
         --accent: #52a38a;
+        --warn-bg: #332414;
+        --warn-border: #7a5220;
+        --warn-fg: #f7c782;
+        --cool-bg: #162636;
+        --cool-border: #2c5278;
+        --cool-fg: #9cc9f5;
         --link: #e58267;
         --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       }
@@ -56,6 +68,8 @@
     .container { max-width: 680px; margin: 0 auto; padding: 14px 12px 72px; display: flex; flex-direction: column; gap: 12px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
     .subcard { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .warn-box { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-fg); border-radius: 12px; padding: 9px 11px; }
+    .cool-box { background: var(--cool-bg); border: 1px solid var(--cool-border); color: var(--cool-fg); border-radius: 12px; padding: 9px 11px; }
     .stack-sm { display: flex; flex-direction: column; gap: 8px; }
     .stack-md { display: flex; flex-direction: column; gap: 12px; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -79,15 +93,18 @@
     .pill { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .pill-primary { background: var(--primary); color: var(--primary-fg); }
     .pill-sec { background: var(--sec); color: var(--sec-fg); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-border); }
+    .pill-cool { background: var(--cool-bg); color: var(--cool-fg); border: 1px solid var(--cool-border); }
 
-    button {
+    button, a.btn-link {
       font-family: inherit; cursor: pointer; border: 1px solid var(--border);
       background: var(--card); color: var(--fg); border-radius: 10px;
       padding: 7px 11px; font-size: 12px; font-weight: 600; transition: opacity 0.15s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
     }
-    button:active { opacity: 0.75; }
+    button:active, a.btn-link:active { opacity: 0.75; }
     button.btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
-    button.btn-sec { background: var(--sec); color: var(--sec-fg); border-color: var(--border); }
+    button.btn-sec, a.btn-sec { background: var(--sec); color: var(--sec-fg); border-color: var(--border); }
     button.btn-ghost { background: transparent; border-color: transparent; color: var(--link); padding: 4px 6px; }
 
     .nav-sticky { position: sticky; top: 0; z-index: 20; background: var(--bg); padding: 6px 0; border-bottom: 1px solid var(--border); }
@@ -123,6 +140,14 @@
     }
     .line-through { text-decoration: line-through; color: var(--muted); }
 
+    .wx-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 11px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .wx-banner:hover { border-color: var(--primary); }
+    .wx-temp { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+
     #toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 99;
       background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px;
@@ -142,12 +167,17 @@
             <span class="xs muted">一家五口・全熟暖胃慢活</span>
           </div>
           <div class="lg bold" style="margin-top:6px;">潮汕五日四夜隨身攻略</div>
-          <div class="xs muted">日間 18–20°C / 早晚 11–13°C・旱季少雨（9–10%）</div>
         </div>
         <div class="row" style="flex-shrink:0;">
           <button id="btn-large-text" class="btn-sec" onclick="toggleLargeText()">字體：標準</button>
           <button class="btn-sec" onclick="toggleRainPanel()">☔ 雨天方案</button>
         </div>
+      </div>
+
+      <!-- Live Weather Summary Strip -->
+      <div id="header-wx-strip" class="wx-banner xs" onclick="switchTab('weather')">
+        <span id="header-wx-text" class="muted">🌤️ 正在載入 12/20–24 多來源最新天氣預報⋯</span>
+        <span class="link-text bold">睇 5 日預報 ▸</span>
       </div>
 
       <!-- Rain Drawer -->
@@ -179,7 +209,7 @@
               <span class="bold">🏠 汕頭民宿 (12/20–22)</span>
               <span class="link-text">複製地址</span>
             </div>
-            <div class="xs muted truncate" style="margin-top:3px;">潮尚民宿・龍湖區金砂東路104號金龍大廈（龍湖區金砂東路104號）</div>
+            <div class="xs muted truncate" style="margin-top:3px;">潮尚民宿・龍湖區金砂東路104號金龍大廈</div>
           </button>
           <button class="copy-box" onclick="copyText('潮州市西榮路悅園小區', '潮州民宿地址')">
             <div class="between xs">
@@ -201,6 +231,7 @@
     <nav class="nav-sticky">
       <div class="scroll-x">
         <button data-tab="itinerary" class="tab-btn" onclick="switchTab('itinerary')">📅 每日行程</button>
+        <button data-tab="weather" class="tab-btn" onclick="switchTab('weather')">🌤️ 天氣預報</button>
         <button data-tab="food" class="tab-btn" onclick="switchTab('food')">🍜 搵食外賣</button>
         <button data-tab="snacks" class="tab-btn" onclick="switchTab('snacks')">🍢 掃街小食</button>
         <button data-tab="checklist" class="tab-btn" onclick="switchTab('checklist')">✅ 出發清單</button>
@@ -214,7 +245,39 @@
       <div id="day-content" class="stack-sm"></div>
     </section>
 
-    <!-- TAB 2: FOOD -->
+    <!-- TAB 2: WEATHER (AUTO DAILY MULTI-SOURCE) -->
+    <section id="tab-weather" class="tab-panel stack-md hidden">
+      <div class="card stack-sm">
+        <div class="between" style="align-items:center;">
+          <div>
+            <div class="md bold">🌤️ 12/20–24 潮汕多來源天氣預報</div>
+            <div id="wx-status-line" class="xs muted" style="margin-top:2px;">每日自動從 4 大氣象模型抓取最新預報</div>
+          </div>
+          <button id="btn-wx-refresh" class="btn-primary" onclick="fetchLiveWeather(true)">🔄 立即更新</button>
+        </div>
+        <div id="wx-summary-box" class="subcard xs stack-sm" style="gap:4px;"></div>
+        <div class="xs muted">
+          💡 <strong>運作方式</strong>：每次打開本頁會自動檢查並更新當日最新預報（綜合 <strong>🇪🇺 歐洲 ECMWF</strong>、<strong>🇺🇸 美國 NOAA GFS</strong>、<strong>🇨🇳 中國氣象局 CMA</strong>、<strong>🇩🇪 德國 ICON</strong> 4 大氣象模型，並自動快取至手機離線備用；如無網絡則顯示 12/14 綜合基準預報）。
+        </div>
+      </div>
+
+      <div id="wx-cards" class="stack-sm"></div>
+
+      <!-- External Weather Websites Quick Links -->
+      <div class="card stack-sm">
+        <div class="sm bold">🔗 一鍵對照各大天氣網站（即時更新）</div>
+        <div class="xs muted">出發前 2–3 日可再撳以下官方網站核對逐小時降雨雷達：</div>
+        <div class="row">
+          <a class="btn-link btn-sec" href="https://www.weather.com.cn/weather15d/101280501.shtml" target="_blank" rel="noopener">🇨🇳 中國天氣網・汕頭</a>
+          <a class="btn-link btn-sec" href="https://www.weather.com.cn/weather15d/101281501.shtml" target="_blank" rel="noopener">🇨🇳 中國天氣網・潮州</a>
+          <a class="btn-link btn-sec" href="https://www.windy.com/23.500/116.650?rain,23.450,116.650,9" target="_blank" rel="noopener">🌪️ Windy 潮汕降雨雷達</a>
+          <a class="btn-link btn-sec" href="https://www.accuweather.com/zh/cn/shantou/102144/daily-weather-forecast/102144" target="_blank" rel="noopener">☀️ AccuWeather 汕頭</a>
+          <a class="btn-link btn-sec" href="https://www.accuweather.com/zh/cn/chaozhou/58195/daily-weather-forecast/58195" target="_blank" rel="noopener">☀️ AccuWeather 潮州</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FOOD -->
     <section id="tab-food" class="tab-panel stack-md hidden">
       <div class="card stack-sm">
         <div class="between" style="align-items:center; flex-wrap:wrap;">
@@ -246,7 +309,7 @@
       <div id="food-list" class="stack-sm"></div>
     </section>
 
-    <!-- TAB 3: SNACKS -->
+    <!-- TAB 4: SNACKS -->
     <section id="tab-snacks" class="tab-panel stack-md hidden">
       <div class="scroll-x">
         <button data-scat="all" class="scat-btn" onclick="setSnackCat('all')">全部小食</button>
@@ -263,7 +326,7 @@
       <div id="snack-list" class="grid-2"></div>
     </section>
 
-    <!-- TAB 4: CHECKLIST -->
+    <!-- TAB 5: CHECKLIST -->
     <section id="tab-checklist" class="tab-panel stack-md hidden">
       <div class="card stack-sm">
         <div class="between" style="align-items:center; flex-wrap:wrap;">
@@ -284,7 +347,7 @@
       <div id="checklist-items" class="stack-sm"></div>
     </section>
 
-    <!-- TAB 5: LOGISTICS -->
+    <!-- TAB 6: LOGISTICS -->
     <section id="tab-logistics" class="tab-panel stack-md hidden">
       <div class="card stack-sm">
         <div class="sm bold">🚄 跨境高鐵與市內點對點交通</div>
@@ -313,7 +376,7 @@
       <div class="card stack-sm xs">
         <div class="sm bold">🏠 二地住宿入住確認要點</div>
         <div class="subcard stack-sm" style="gap:3px;">
-          <div class="bold">1. 汕頭（12/20–22）：潮尚民宿（金龍大廈（龍湖區））</div>
+          <div class="bold">1. 汕頭（12/20–22）：潮尚民宿（金龍大廈）</div>
           <div class="muted">• 步行 10 分鐘到萬象城；搭車去高鐵汕頭站 10–15 分鐘、小公園 15–20 分鐘。</div>
           <div class="muted">• 確認：雙洗手間、房間是否背向大馬路或具雙層隔音玻璃。</div>
         </div>
@@ -363,9 +426,386 @@
   <div id="toast" class="hidden"></div>
 
   <script>
+    // ====== WEATHER CONFIG & FALLBACK SNAPSHOT (2026-12-14 MULTI-SITE RESEARCH) ======
+    const TRIP_DAYS_WX = [
+      { id: 'd1', date: '2026-12-20', label: 'Day 1・12/20 (日)', cityKey: 'shantou', cityName: '汕頭' },
+      { id: 'd2', date: '2026-12-21', label: 'Day 2・12/21 (一)', cityKey: 'shantou', cityName: '汕頭' },
+      { id: 'd3', date: '2026-12-22', label: 'Day 3・12/22 (二)', cityKey: 'chaozhou', cityName: '汕頭→潮州（以潮州計）' },
+      { id: 'd4', date: '2026-12-23', label: 'Day 4・12/23 (三)', cityKey: 'chaozhou', cityName: '潮州' },
+      { id: 'd5', date: '2026-12-24', label: 'Day 5・12/24 (四)', cityKey: 'chaozhou', cityName: '潮州→香港' }
+    ];
+
+    const CITIES_COORD = {
+      shantou: { name: '汕頭', lat: 23.3541, lon: 116.6820 },
+      chaozhou: { name: '潮州', lat: 23.6570, lon: 116.6226 }
+    };
+
+    const WX_MODELS = [
+      { key: 'ecmwf_ifs025', label: '🇪🇺 歐洲 ECMWF' },
+      { key: 'gfs_seamless', label: '🇺🇸 美國 NOAA GFS' },
+      { key: 'cma_grapes_global', label: '🇨🇳 中國氣象局 CMA' },
+      { key: 'icon_seamless', label: '🇩🇪 德國 ICON' }
+    ];
+
+    // Built-in multi-website snapshot captured on 2026-12-14 (used if offline or before live API loads)
+    const WX_FALLBACK = {
+      sourceLabel: '離線基準快照（2026-12-14 綜合中國天氣網・AccuWeather・TimeAndDate・Weather Network）',
+      isLive: false,
+      updatedAt: '2026-12-14 10:38',
+      days: {
+        '2026-12-20': {
+          min: 9, max: 18, icon: '⛅', cond: '晴轉多雲（早晚明顯偏涼）', rainProb: 15, rainMm: 0, wind: 16,
+          sources: [
+            { name: 'AccuWeather / TimeAndDate', text: '晴朗 8–19°C · 降雨約 7%' },
+            { name: '中國天氣網 (中央氣象台)', text: '多雲轉陰 11–17°C · 微風' }
+          ]
+        },
+        '2026-12-21': {
+          min: 10, max: 18, icon: '🌦️', cond: '多雲轉陰，局部有小雨風險', rainProb: 35, rainMm: 1.5, wind: 18,
+          sources: [
+            { name: 'AccuWeather / Weather Network', text: '多雲間晴 9–19°C · 降雨 4–10%' },
+            { name: '中國天氣網 (中央氣象台)', text: '陰轉雨 11–17°C · 體感陰涼' }
+          ]
+        },
+        '2026-12-22': {
+          min: 13, max: 20, icon: '🌧️', cond: '陰天偶有陣雨／微雨', rainProb: 45, rainMm: 2.5, wind: 16,
+          sources: [
+            { name: 'TimeAndDate / Meteoprog', text: '陰天微雨 16–21°C' },
+            { name: '中國天氣網 (中央氣象台)', text: '陣雨轉多雲 12–19°C' }
+          ]
+        },
+        '2026-12-23': {
+          min: 14, max: 20, icon: '🌦️', cond: '陰天間有零星陣雨', rainProb: 40, rainMm: 2.0, wind: 15,
+          sources: [
+            { name: 'TimeAndDate / Meteoprog', text: '陰天局部微雨 16–21°C' },
+            { name: '中國天氣網 (中央氣象台)', text: '陣雨 14–19°C' }
+          ]
+        },
+        '2026-12-24': {
+          min: 13, max: 20, icon: '☁️', cond: '多雲間陰，日間漸見陽光', rainProb: 20, rainMm: 0.2, wind: 15,
+          sources: [
+            { name: 'TimeAndDate (潮州)', text: '多雲轉晴 16–22°C' },
+            { name: '中國天氣網 (中央氣象台)', text: '陰天 14–19°C' }
+          ]
+        }
+      }
+    };
+
+    const WX_CACHE_KEY = 'chaoshan_2026_wx_v1';
+    let wxData = WX_FALLBACK;
+    let openWxDetails = {};
+
+    function wmoInfo(code) {
+      if (code == null || isNaN(code)) return { icon: '🌤️', text: '多雲' };
+      if (code === 0) return { icon: '☀️', text: '晴朗' };
+      if (code === 1) return { icon: '🌤️', text: '大致天晴' };
+      if (code === 2) return { icon: '⛅', text: '局部多雲' };
+      if (code === 3) return { icon: '☁️', text: '多雲／陰天' };
+      if (code === 45 || code === 48) return { icon: '🌫️', text: '有霧' };
+      if (code >= 51 && code <= 57) return { icon: '🌦️', text: '毛毛雨／微雨' };
+      if (code >= 61 && code <= 65) return { icon: '🌧️', text: code >= 63 ? '中至大雨' : '小雨' };
+      if (code >= 80 && code <= 82) return { icon: '🌦️', text: code >= 81 ? '驟雨' : '陣雨' };
+      if (code >= 95) return { icon: '⛈️', text: '雷陣雨' };
+      return { icon: '⛅', text: '多雲' };
+    }
+
+    function formatNowHK() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function todayKeyHK() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function getClothingAndRainAdvice(d) {
+      const tips = [];
+      if (d.min <= 11) {
+        tips.push('🧥 早晚明顯偏冷（' + d.min + '°C），外父外母必備防風羽絨／保暖內搭＋頸巾。');
+      } else if (d.min <= 14) {
+        tips.push('🧥 早晚偏涼（' + d.min + '°C），採洋蔥式穿法，防風外套方便穿脫。');
+      } else {
+        tips.push('👕 氣溫溫和舒適（' + d.min + '–' + d.max + '°C），長袖加輕薄防風外套即可。');
+      }
+      if (d.rainProb >= 40 || d.rainMm >= 1.5) {
+        tips.push('☔ 有較高降雨機會，帶好摺疊傘，隨時可切換本頁「雨天全室內方案」。');
+      } else if (d.rainProb >= 25 || d.rainMm >= 0.3) {
+        tips.push('🌂 局部可能有微雨，建議隨身袋把輕便傘備用。');
+      } else {
+        tips.push('☀️ 降雨風險偏低，適合戶外慢遊及江邊散步。');
+      }
+      if (d.wind >= 22) {
+        tips.push('💨 風勢偏大（約 ' + Math.round(d.wind) + ' km/h），輪渡或江邊吹風注意保暖。');
+      }
+      return tips;
+    }
+
+    async function fetchCityModels(coord) {
+      const modelList = ['best_match', ...WX_MODELS.map(m => m.key)].join(',');
+      const dailyVars = 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max';
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}&daily=${dailyVars}&models=${modelList}&forecast_days=16&timezone=Asia%2FHong_Kong`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    }
+
+    function parseLiveModels(stJson, czJson) {
+      const byCity = { shantou: stJson, chaozhou: czJson };
+      const daysOut = {};
+      let liveDaysCount = 0;
+
+      TRIP_DAYS_WX.forEach(td => {
+        const j = byCity[td.cityKey];
+        const times = j && j.daily && j.daily.time ? j.daily.time : [];
+        const idx = times.indexOf(td.date);
+        if (idx === -1) {
+          daysOut[td.date] = WX_FALLBACK.days[td.date];
+          return;
+        }
+        liveDaysCount++;
+        const daily = j.daily;
+        const mins = [], maxs = [], rains = [], probs = [], winds = [], codes = [];
+        const sources = [];
+
+        WX_MODELS.forEach(m => {
+          const tMin = daily[`temperature_2m_min_${m.key}`] ? daily[`temperature_2m_min_${m.key}`][idx] : null;
+          const tMax = daily[`temperature_2m_max_${m.key}`] ? daily[`temperature_2m_max_${m.key}`][idx] : null;
+          const pSum = daily[`precipitation_sum_${m.key}`] ? daily[`precipitation_sum_${m.key}`][idx] : null;
+          const pProb = daily[`precipitation_probability_max_${m.key}`] ? daily[`precipitation_probability_max_${m.key}`][idx] : null;
+          const wSpd = daily[`wind_speed_10m_max_${m.key}`] ? daily[`wind_speed_10m_max_${m.key}`][idx] : null;
+          const wCode = daily[`weather_code_${m.key}`] ? daily[`weather_code_${m.key}`][idx] : null;
+
+          if (tMin != null && tMax != null) {
+            mins.push(tMin); maxs.push(tMax);
+            if (pSum != null) rains.push(pSum);
+            if (pProb != null) probs.push(pProb);
+            if (wSpd != null) winds.push(wSpd);
+            if (wCode != null) codes.push(wCode);
+            const wi = wmoInfo(wCode);
+            const rainTxt = pProb != null ? `降雨 ${Math.round(pProb)}%` : (pSum != null ? (pSum >= 0.2 ? `雨量 ${pSum.toFixed(1)}mm` : '無明顯降雨') : '');
+            sources.push({
+              name: m.label,
+              text: `${wi.icon} ${wi.text} · ${Math.round(tMin)}–${Math.round(tMax)}°C${rainTxt ? ' · ' + rainTxt : ''}`
+            });
+          }
+        });
+
+        // Also check best_match as anchor for precipitation probability if individual models lacked it
+        const bmProb = daily['precipitation_probability_max_best_match'] ? daily['precipitation_probability_max_best_match'][idx] : null;
+        const bmMin = daily['temperature_2m_min_best_match'] ? daily['temperature_2m_min_best_match'][idx] : null;
+        const bmMax = daily['temperature_2m_max_best_match'] ? daily['temperature_2m_max_best_match'][idx] : null;
+        const bmRain = daily['precipitation_sum_best_match'] ? daily['precipitation_sum_best_match'][idx] : null;
+        const bmCode = daily['weather_code_best_match'] ? daily['weather_code_best_match'][idx] : null;
+        const bmWind = daily['wind_speed_10m_max_best_match'] ? daily['wind_speed_10m_max_best_match'][idx] : null;
+
+        if (!mins.length && bmMin != null) { mins.push(bmMin); maxs.push(bmMax); }
+        if (bmProb != null) probs.push(bmProb);
+        if (!rains.length && bmRain != null) rains.push(bmRain);
+        if (!winds.length && bmWind != null) winds.push(bmWind);
+        if (!codes.length && bmCode != null) codes.push(bmCode);
+
+        const avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+        const minTemp = Math.round(avg(mins));
+        const maxTemp = Math.round(avg(maxs));
+        const avgRainMm = rains.length ? Math.round(avg(rains) * 10) / 10 : 0;
+        const rainModelsCount = rains.filter(r => r >= 0.3).length;
+        const rainProb = probs.length
+          ? Math.round(avg(probs))
+          : (rains.length ? Math.round((rainModelsCount / rains.length) * 65 + (avgRainMm > 1 ? 15 : 0)) : 10);
+        const wind = winds.length ? Math.round(avg(winds)) : 15;
+
+        // Pick representative weather code (prioritize rain if >= half models predict rain)
+        let repCode = bmCode != null ? bmCode : (codes.length ? codes[0] : 2);
+        const rainyCodes = codes.filter(c => c >= 51);
+        if (rainyCodes.length >= Math.ceil(codes.length / 2) && rainyCodes.length > 0) {
+          repCode = Math.max(...rainyCodes);
+        }
+        const wi = wmoInfo(repCode);
+
+        // Include our 12/14 China Weather / AccuWeather baseline as extra reference row
+        const fb = WX_FALLBACK.days[td.date];
+        if (fb && fb.sources) {
+          fb.sources.forEach(s => sources.push({ name: `📌 12/14 網站參考 (${s.name})`, text: s.text }));
+        }
+
+        daysOut[td.date] = {
+          min: minTemp,
+          max: maxTemp,
+          minSpread: mins.length > 1 ? `${Math.round(Math.min(...mins))}–${Math.round(Math.max(...mins))}` : null,
+          maxSpread: maxs.length > 1 ? `${Math.round(Math.min(...maxs))}–${Math.round(Math.max(...maxs))}` : null,
+          icon: wi.icon,
+          cond: wi.text + (rains.length > 1 && rainModelsCount > 0 ? `（${rains.length} 個模型中 ${rainModelsCount} 個預測有雨）` : ''),
+          rainProb: Math.min(100, Math.max(0, rainProb)),
+          rainMm: avgRainMm,
+          wind,
+          modelCount: sources.filter(s => !s.name.startsWith('📌')).length,
+          sources
+        };
+      });
+
+      return {
+        sourceLabel: `即時多模型綜合（ECMWF・NOAA GFS・中國氣象局 CMA・德國 ICON）`,
+        isLive: liveDaysCount > 0,
+        updatedAt: formatNowHK(),
+        cacheDate: todayKeyHK(),
+        fetchedTs: Date.now(),
+        days: daysOut
+      };
+    }
+
+    async function fetchLiveWeather(forceManual) {
+      const btn = document.getElementById('btn-wx-refresh');
+      if (btn) { btn.disabled = true; btn.textContent = '更新中⋯'; }
+      try {
+        const [st, cz] = await Promise.all([
+          fetchCityModels(CITIES_COORD.shantou),
+          fetchCityModels(CITIES_COORD.chaozhou)
+        ]);
+        wxData = parseLiveModels(st, cz);
+        try { localStorage.setItem(WX_CACHE_KEY, JSON.stringify(wxData)); } catch (e) {}
+        renderAllWeatherViews();
+        if (forceManual) showToast('已更新 4 大氣象模型最新預報！');
+      } catch (err) {
+        renderAllWeatherViews();
+        if (forceManual) showToast('暫時連唔到氣象伺服器，已顯示已緩存／離線基準預報。');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 立即更新'; }
+      }
+    }
+
+    function initWeather() {
+      let needsFetch = true;
+      try {
+        const raw = localStorage.getItem(WX_CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && cached.days) {
+            wxData = cached;
+            const ageHours = cached.fetchedTs ? (Date.now() - cached.fetchedTs) / 3600000 : 99;
+            // Auto refresh once per new calendar day, or if cache is older than 3 hours
+            if (cached.cacheDate === todayKeyHK() && ageHours < 3) {
+              needsFetch = false;
+            }
+          }
+        }
+      } catch (e) {}
+      renderAllWeatherViews();
+      if (needsFetch) fetchLiveWeather(false);
+    }
+
+    function toggleWxDetail(dateStr) {
+      openWxDetails[dateStr] = !openWxDetails[dateStr];
+      renderWeatherTab();
+    }
+
+    function renderAllWeatherViews() {
+      // 1. Header strip
+      const allMins = TRIP_DAYS_WX.map(t => wxData.days[t.date].min);
+      const allMaxs = TRIP_DAYS_WX.map(t => wxData.days[t.date].max);
+      const rainyDays = TRIP_DAYS_WX.filter(t => {
+        const d = wxData.days[t.date];
+        return d.rainProb >= 35 || d.rainMm >= 1.0;
+      });
+      const lo = Math.min(...allMins), hi = Math.max(...allMaxs);
+      const badge = wxData.isLive ? '🟢 即時同步' : '📌 12/14 基準';
+      const rainMsg = rainyDays.length
+        ? `☔ ${rainyDays.map(r => r.date.slice(5).replace('-', '/')).join('、')} 有雨風險`
+        : '☀️ 整體偏乾爽少雨';
+      const hEl = document.getElementById('header-wx-text');
+      if (hEl) {
+        hEl.innerHTML = `<span class="bold" style="color:var(--fg);">${badge}</span>｜5日氣溫 <strong>${lo}–${hi}°C</strong> · ${rainMsg}`;
+      }
+
+      // 2. Weather tab & active itinerary day card
+      renderWeatherTab();
+      renderDayContent();
+    }
+
+    function renderWeatherTab() {
+      const statusEl = document.getElementById('wx-status-line');
+      if (statusEl) {
+        statusEl.textContent = `${wxData.isLive ? '🟢 已自動更新' : '📌 離線基準模式'}：${wxData.updatedAt} · ${wxData.sourceLabel}`;
+      }
+
+      const allMins = TRIP_DAYS_WX.map(t => wxData.days[t.date].min);
+      const allMaxs = TRIP_DAYS_WX.map(t => wxData.days[t.date].max);
+      const rainyDays = TRIP_DAYS_WX.filter(t => wxData.days[t.date].rainProb >= 35 || wxData.days[t.date].rainMm >= 1.0);
+      const summaryEl = document.getElementById('wx-summary-box');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="bold" style="color:var(--fg);">📋 12/20–24 一家五口綜合穿衣與出行提示</div>
+          <div>• <strong>氣溫範圍</strong>：最低約 <strong>${Math.min(...allMins)}°C</strong>（早晚偏涼），日間最高約 <strong>${Math.max(...allMaxs)}°C</strong>；外父外母必採用洋蔥式穿法＋防風外套／輕薄羽絨。</div>
+          <div>• <strong>降雨評估</strong>：${rainyDays.length
+            ? `留意 <strong>${rainyDays.map(r => r.label).join('、')}</strong> 有降雨機會，記得帶輕便摺疊傘，有需要可一鍵轉去「☔ 雨天全室內方案」。`
+            : '暫時 5 日降雨風險偏低，適合戶外慢行，但仍建議備 1–2 把輕便傘以防冬雨驟變。'
+          }</div>
+        `;
+      }
+
+      const cardsEl = document.getElementById('wx-cards');
+      if (!cardsEl) return;
+      cardsEl.innerHTML = TRIP_DAYS_WX.map(t => {
+        const d = wxData.days[t.date];
+        const isRainRisk = d.rainProb >= 35 || d.rainMm >= 1.0;
+        const isCold = d.min <= 11;
+        const advice = getClothingAndRainAdvice(d);
+        const isOpen = !!openWxDetails[t.date];
+        return `
+          <div class="card stack-sm" style="gap:8px;">
+            <div class="between" style="align-items:center;">
+              <div>
+                <div class="row" style="gap:6px;">
+                  <span class="sm bold">${t.label}</span>
+                  <span class="pill pill-sec">${t.cityName}</span>
+                </div>
+                <div class="xs muted" style="margin-top:3px;">${d.icon} ${d.cond}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div class="wx-temp primary-text">${d.min}° – ${d.max}°C</div>
+                <div class="xs muted">降雨機率約 ${d.rainProb}%${d.rainMm > 0 ? ` · ${d.rainMm}mm` : ''}</div>
+              </div>
+            </div>
+
+            <div class="row" style="gap:6px;">
+              ${isRainRisk ? `<span class="pill pill-warn">☔ 建議帶傘／留意雨天方案</span>` : `<span class="pill pill-sec">☀️ 適合戶外慢行</span>`}
+              ${isCold ? `<span class="pill pill-cool">🧥 早晚 ≤11°C 長輩注意保暖</span>` : ''}
+              <span class="pill pill-sec">💨 風速約 ${d.wind} km/h</span>
+            </div>
+
+            <div class="${isRainRisk ? 'warn-box' : 'subcard'} xs stack-sm" style="gap:3px;">
+              ${advice.map(a => `<div>${a}</div>`).join('')}
+            </div>
+
+            <div class="divider" style="padding-top:8px;">
+              <div class="between" style="align-items:center;">
+                <button class="btn-ghost xs" onclick="toggleWxDetail('${t.date}')">
+                  ${isOpen ? '▾ 收起各氣象來源對比' : `▸ 睇各氣象網站／模型對比（${(d.sources || []).length} 項數據）`}
+                </button>
+                ${isRainRisk ? `<button class="btn-sec xs" onclick="toggleRainPanel(); window.scrollTo({top:0,behavior:'smooth'});">☔ 睇雨天方案</button>` : ''}
+              </div>
+              ${isOpen ? `
+                <div class="stack-sm" style="margin-top:8px; gap:5px;">
+                  ${(d.sources || []).map(s => `
+                    <div class="subcard between xs" style="padding:7px 10px;">
+                      <span class="semi">${s.name}</span>
+                      <span class="muted" style="text-align:right;">${s.text}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ====== ITINERARY, FOOD, SNACKS, CHECKLIST DATA ======
     const DAYS = [
       {
-        id: 'd1', label: 'Day 1', date: '12/20 (日)', city: '香港 → 汕頭',
+        id: 'd1', dateKey: '2026-12-20', label: 'Day 1', date: '12/20 (日)', city: '香港 → 汕頭',
         stay: '汕頭・潮尚民宿（金龍大廈）',
         rainBackup: '改去汕頭開埠文化陳列館／汕頭市博物館，或直接喺萬象城歎茶行街，傍晚返公寓歎外賣。',
         slots: [
@@ -387,7 +827,7 @@
         ]
       },
       {
-        id: 'd2', label: 'Day 2', date: '12/21 (一)', city: '汕頭慢遊',
+        id: 'd2', dateKey: '2026-12-21', label: 'Day 2', date: '12/21 (一)', city: '汕頭慢遊',
         stay: '汕頭・潮尚民宿（金龍大廈）',
         rainBackup: '上午改去汕頭開埠文化陳列館／汕頭市博物館（免費有暖氣）；下午留萬象城歎茶行街及提早食牛肉火鍋。',
         slots: [
@@ -423,7 +863,7 @@
         ]
       },
       {
-        id: 'd3', label: 'Day 3', date: '12/22 (二)', city: '汕頭 → 潮州',
+        id: 'd3', dateKey: '2026-12-22', label: 'Day 3', date: '12/22 (二)', city: '汕頭 → 潮州',
         stay: '潮州・曉悅樓民宿（西榮路悅園小區）',
         rainBackup: '下午改去潮州博物館或中國瓷都陳列館（全室內）；晚上留喺曉悅樓大餐枱歎美團外賣。',
         slots: [
@@ -454,7 +894,7 @@
         ]
       },
       {
-        id: 'd4', label: 'Day 4', date: '12/23 (三)', city: '潮州古城慢活',
+        id: 'd4', dateKey: '2026-12-23', label: 'Day 4', date: '12/23 (三)', city: '潮州古城慢活',
         stay: '潮州・曉悅樓民宿（西榮路悅園小區）',
         rainBackup: '上午轉去潮州博物館或中國瓷都陳列館；下午提早入載陽茶館聽雨歎茶睇潮劇；晚上返民宿歎外賣。',
         slots: [
@@ -494,7 +934,7 @@
         ]
       },
       {
-        id: 'd5', label: 'Day 5', date: '12/24 (四)', city: '潮州 → 香港',
+        id: 'd5', dateKey: '2026-12-24', label: 'Day 5', date: '12/24 (四)', city: '潮州 → 香港',
         stay: '平安夜返抵香港（避開聖誕正日人潮）',
         rainBackup: '留喺曉悅樓歎早午餐外賣，10:30 直接坐 7 座專車直達高鐵潮汕站。',
         slots: [
@@ -579,16 +1019,16 @@
         { section: '二、證件、預算與三人行李（爸・媽・12歲女兒）', items: [
           { id: 'f7', text: '一家三口回鄉證正本＋儲存高鐵、民宿、專車及保單電子截圖' },
           { id: 'f8', text: '準備內地流動數據卡／漫遊、支付寶／微信支付餘額及少量人民幣現金' },
-          { id: 'f9', text: '三人洋蔥式衣物（日間 18–20°C / 早晚 11–13°C）：防風外套／輕薄羽絨、長袖內搭、好行波鞋、輕便摺疊傘' },
+          { id: 'f9', text: '三人洋蔥式衣物＋雨具：防風外套／輕薄羽絨、長袖內搭、好行波鞋、輕便摺疊傘（留意 12/21–23 可能有雨）' },
           { id: 'f10', text: '12 歲女兒高鐵車程用品（耳機／閱讀物）＋相機／手機及充電寶' },
           { id: 'f11', text: '手信收納袋／摺疊保溫袋（預留裝牌坊街手信＋Day 5 真空手打牛肉丸連冰袋）' }
         ]}
       ],
       elders: [
         { section: '一、天氣與保暖穿搭（洋蔥式穿法最穩陣）', items: [
-          { id: 'e1', text: '防風外套或輕薄羽絨 1 件（早晚 11–13°C，輪渡及韓江邊海風較大，防風最緊要）' },
-          { id: 'e2', text: '保暖內搭＋長袖上衣（5 日份，日間 18–20°C 頗和暖，入室內方便穿脫）' },
-          { id: 'e3', text: '舒適防滑平底鞋／波鞋 1 對（適合小公園、開元寺及牌坊街慢行）' },
+          { id: 'e1', text: '防風外套或輕薄羽絨 1 件（12/20–21 汕頭早晚可低至 9–11°C，海風較大，防風最緊要）' },
+          { id: 'e2', text: '保暖內搭＋長袖上衣（5 日份，日間約 18–20°C，入室內方便穿脫）' },
+          { id: 'e3', text: '舒適防滑平底鞋／波鞋 1 對（如遇小雨防滑更安全）' },
           { id: 'e4', text: '輕便帽子或頸巾（吹海風或早晚出門保護頭頸部不受涼）' }
         ]},
         { section: '二、證件、藥物與隨身物品', items: [
@@ -648,12 +1088,20 @@
 
     function renderDayContent() {
       const day = DAYS.find(d => d.id === activeDay);
+      const dwx = wxData.days[day.dateKey];
+      const wxLine = dwx ? `
+        <div class="${dwx.rainProb >= 35 || dwx.rainMm >= 1.0 ? 'warn-box' : 'subcard'} between xs" style="align-items:center; cursor:pointer;" onclick="switchTab('weather')">
+          <span><strong>${dwx.icon} 當日天氣</strong>：${dwx.min}–${dwx.max}°C · ${dwx.cond}（降雨約 ${dwx.rainProb}%）</span>
+          <span class="link-text semi" style="flex-shrink:0;">詳細對比 ▸</span>
+        </div>` : '';
+
       const head = `
-        <div class="card stack-sm" style="gap:6px;">
+        <div class="card stack-sm" style="gap:7px;">
           <div class="between" style="flex-wrap:wrap;">
             <div class="md bold">${day.label}｜${day.date}・${day.city}</div>
             <span class="pill pill-sec">${day.stay}</span>
           </div>
+          ${wxLine}
           <div class="xs muted">☔ <strong>本日雨天後備</strong>：${day.rainBackup}</div>
         </div>`;
       const body = day.slots.map((s, idx) => {
@@ -795,8 +1243,9 @@
         </div>`).join('');
     }
 
-    switchTab('itinerary'); renderDayPills(); renderDayContent();
+    switchTab('itinerary'); renderDayPills();
     setFoodCity('all'); setSnackCat('all'); setCheckGroup('family');
+    initWeather();
   </script>
 </body>
 </html>
